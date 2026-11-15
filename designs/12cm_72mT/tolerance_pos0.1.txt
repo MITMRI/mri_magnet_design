@@ -1,0 +1,24 @@
+702 blocks, 4000 sensor points, tables in 48 s
+ideal: B0 72.18 mT, 48.1 ppm
+  check 0: linear  5343.8 ppm, exact  5335.3 ppm
+  check 1: linear  5805.7 ppm, exact  5807.3 ppm
+  check 2: linear  4998.4 ppm, exact  5000.8 ppm
+
+2000 random builds per case; ppm over the 120 mm sphere surface (ideal 48.1)
+case                               median     mean      p90      p99      max   B0 sd (mT)
+position +-0.1 mm only              523.8    537.2    692.4    854.7   1007.3   0.004
+                                 rms of de-meaned Bx: 101.8 ppm median
++ angle +-1 deg                    1753.2   1795.3   2391.0   3026.6   3456.0   0.017
+                                 rms of de-meaned Bx: 369.0 ppm median
++ angle +-3 deg                    5053.4   5172.9   6879.6   8762.8  10510.5   0.051
+                                 rms of de-meaned Bx: 1065.8 ppm median
++ Br +-0.5%                         754.3    776.4   1013.0   1334.8   1585.4   0.011
+                                 rms of de-meaned Bx: 154.4 ppm median
++ Br +-1.5%                        1689.2   1745.2   2326.9   3019.3   4052.3   0.030
+                                 rms of de-meaned Bx: 364.5 ppm median
+all: pos 0.1, 1 deg, 0.5%          1839.2   1881.1   2466.9   3055.8   3886.0   0.020
+                                 rms of de-meaned Bx: 386.7 ppm median
+all: pos 0.1, 3 deg, 1.5%          5310.9   5431.1   7172.6   9000.3  11076.8   0.059
+                                 rms of de-meaned Bx: 1126.0 ppm median
+all: pos 0.1, 1.5 deg, 3%          4122.9   4230.2   5641.2   6969.1   8964.8   0.064
+                                 rms of de-meaned Bx: 893.6 ppm median

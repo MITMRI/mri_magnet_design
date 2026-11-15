@@ -63,6 +63,9 @@ def main():
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--pos-tol', type=float, default=0.05, help='placement tolerance, +-mm per axis')
     ap.add_argument('--check', type=int, default=5, help='exact magpylib trials to validate the linear model')
+    ap.add_argument('--rms', action='store_true', help='also print the rms of the de-meaned Bx')
+    ap.add_argument('--ang-tol', type=float, default=1.5, help='extra case: magnetization angle tolerance, deg')
+    ap.add_argument('--br-tol', type=float, default=0.03, help='extra case: Br tolerance (fraction)')
     a = ap.parse_args()
 
     df = pd.read_csv(a.placements)
@@ -99,7 +102,8 @@ def main():
              ('+ Br +-0.5%', p, 0, 0.005),
              ('+ Br +-1.5%', p, 0, 0.015),
              (f'all: pos {p}, 1 deg, 0.5%', p, 1, 0.005),
-             (f'all: pos {p}, 3 deg, 1.5%', p, 3, 0.015)]
+             (f'all: pos {p}, 3 deg, 1.5%', p, 3, 0.015),
+             (f'all: pos {p}, {a.ang_tol} deg, {100 * a.br_tol:g}%', p, a.ang_tol, a.br_tol)]
 
     # validate the linear model against exact magpylib on the loosest case
     rng = np.random.default_rng(a.seed + 99)
@@ -112,13 +116,16 @@ def main():
     print(f'{"case":32s} {"median":>8s} {"mean":>8s} {"p90":>8s} {"p99":>8s} {"max":>8s}   B0 sd (mT)')
     for name, pt, at, bt in cases:
         rng = np.random.default_rng(a.seed)
-        P, B0 = [], []
+        P, B0, RM = [], [], []
         for _ in range(0, a.trials, 100):
             B = trials(rng, 100, pt, at, bt)[0]
             P.append(ppm(B)); B0.append(B.mean(-1))
+            RM.append(1e6 * B.std(-1) / B.mean(-1))
         P, B0 = np.concatenate(P), np.concatenate(B0)
         q = np.percentile(P, [50, 90, 99])
         print(f'{name:32s} {q[0]:8.1f} {P.mean():8.1f} {q[1]:8.1f} {q[2]:8.1f} {P.max():8.1f}   {B0.std():.3f}')
+        if a.rms:
+            print(f'{"":32s} rms of de-meaned Bx: {np.median(R := np.concatenate(RM)):.1f} ppm median')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,46 @@
+702 blocks, Br 1300 mT, 144 quadrature points per block
+net force on whole magnet (should be ~0): [-0.03  0.   -0.  ] N
+
+per block (N, N m):
+  max |F | =   37.02  (  3.77 kgf)  at r=146.5 z=+124.2 rot=0.0
+  max |Fr| =   36.51  (  3.72 kgf)  at r=146.5 z=+124.2 rot=0.0
+  max |Ft| =   30.03  (  3.06 kgf)  at r=151.5 z=+154.2 rot=107.2
+  max |Fz| =   13.40  (  1.37 kgf)  at r=151.5 z=+154.2 rot=337.0
+  max |T | =    0.83  (  0.83 N m)  at r=151.5 z=+34.2 rot=76.6
+  max |Tz| =    0.83  (  0.83 N m)  at r=151.5 z=+34.2 rot=76.6
+
+per ring (holder ring = one radius at one z):
+     z      r    n   sum Fz N   max|F| N  max|Fr| N  max|Ft| N  max|Fz| N  max|T| Nm  mean Fr N
+ -154.2  111.5   34      +27.2      17.86      17.31       3.72       5.77      0.331      +5.17
+ -154.2  131.5   34     -179.4      29.92      13.28      29.22      13.15      0.234      -0.21
+ -154.2  151.5   47     -246.5      30.18      23.46      30.03      13.40      0.672      -4.72
+ -124.2  126.5   22      +34.4      20.92      19.26      16.68       4.32      0.136      +2.56
+ -124.2  146.5   28      +92.3      37.02      36.51      19.79       6.92      0.387      -5.85
+  -76.2  131.5   41      -15.9      19.81      15.22      17.62       1.46      0.538      +5.88
+  -76.2  151.5   45     -106.8      23.60      23.20      11.63       4.54      0.635      -7.08
+  -34.2  131.5   23       +6.1      14.60      11.94      11.54       4.92      0.087      +4.98
+  -34.2  151.5   47     -140.1      30.44      29.18      27.80       6.47      0.827      -1.75
+   +0.0  131.5   20       -0.0      14.18      10.49      12.70       0.00      0.067      +2.31
+   +0.0  151.5   40       +0.0      30.94      29.56      27.43       0.00      0.703      -0.65
+  +34.2  131.5   23       -6.1      14.60      11.94      11.54       4.92      0.087      +4.98
+  +34.2  151.5   47     +140.1      30.44      29.18      27.80       6.47      0.827      -1.75
+  +76.2  131.5   41      +15.9      19.81      15.22      17.62       1.46      0.538      +5.88
+  +76.2  151.5   45     +106.8      23.60      23.20      11.63       4.54      0.635      -7.08
+ +124.2  126.5   22      -34.4      20.92      19.26      16.68       4.32      0.136      +2.56
+ +124.2  146.5   28      -92.3      37.02      36.51      19.79       6.92      0.387      -5.85
+ +154.2  111.5   34      -27.2      17.86      17.31       3.72       5.77      0.331      +5.17
+ +154.2  131.5   34     +179.4      29.92      13.28      29.22      13.15      0.234      -0.21
+ +154.2  151.5   47     +246.5      30.18      23.46      30.03      13.40      0.672      -4.72
+
+per slice (all rings at one z) and cumulative axial load toward the midplane:
+  z  -154.2: slice Fz    -398.7 N (  -40.6 kgf), outboard stack incl. this slice    -398.7 N (  -40.6 kgf)
+  z  -124.2: slice Fz    +126.7 N (  +12.9 kgf), outboard stack incl. this slice    -272.0 N (  -27.7 kgf)
+  z   -76.2: slice Fz    -122.7 N (  -12.5 kgf), outboard stack incl. this slice    -394.7 N (  -40.2 kgf)
+  z   -34.2: slice Fz    -133.9 N (  -13.7 kgf), outboard stack incl. this slice    -528.7 N (  -53.9 kgf)
+  z    +0.0: slice Fz      +0.0 N (   +0.0 kgf), outboard stack incl. this slice    -528.7 N (  -53.9 kgf)
+  z   +34.2: slice Fz    +133.9 N (  +13.7 kgf), outboard stack incl. this slice    +528.7 N (  +53.9 kgf)
+  z   +76.2: slice Fz    +122.7 N (  +12.5 kgf), outboard stack incl. this slice    +394.7 N (  +40.2 kgf)
+  z  +124.2: slice Fz    -126.7 N (  -12.9 kgf), outboard stack incl. this slice    +272.0 N (  +27.7 kgf)
+  z  +154.2: slice Fz    +398.7 N (  +40.6 kgf), outboard stack incl. this slice    +398.7 N (  +40.6 kgf)
+
+force between the two halves (sum Fz for z>0): +528.7 N (+53.9 kgf); negative = halves attract

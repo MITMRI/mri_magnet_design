@@ -60,10 +60,14 @@ few ppm near a step can change B0 by 50%. Sweep the cap when choosing specs.
 Each saved design lives in its own folder under [`designs/`](../designs/) with its block placements, specs, the
 exact command and settings that produced it, and its gap check.
 
+**Final design: [`designs/12cm_72mT`](../designs/12cm_72mT/README.md)**: 72.18 mT, 48.1 ppm, 702 BX088SH blocks,
+333.8 mm long, 201.1 mm bore / 325 mm OD. Made by `final_design_12cm.py`, which adds the as-built error to the MILP
+(fewest magnets, then lowest expected as-built inhomogeneity for +-1.5 deg / +-3% Br / +-0.1 mm, then shortest),
+swept on MIT ORCD Engaging (`utilities/engaging/`). Passive shim with K&J B222 1/8" cubes: ~4,000 -> ~240-320 ppm.
+
 ## Not yet done
 
-- As-built tolerance (Br spread, magnetization angle, placement) and shimming: real builds land in the thousands of
-  ppm before shimming, see SHIMMING.md.
+- (Done for 12cm_72mT: as-built tolerance, forces, assembly, passive shim. See its README.)
 - Demagnetization check (N42SH: iHc >= 1592 kA/m, large margin expected).
 - Forces between rings / holder structure, CAD.
 - Temperature: NdFeB Br drops ~0.12%/C, so B0 (and the Larmor frequency) drifts with temperature.

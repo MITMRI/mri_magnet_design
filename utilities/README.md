@@ -23,6 +23,9 @@ parallelized and chunked to stay at about 4 GB of RAM; `--jobs` sets the number 
 | `plot_slice_2d.py` | 2D cross-section of one plate (default: the one with the most blocks): block footprints, magnetization, bore, OD, DSV | `slice_z<z>.png` | seconds |
 | `plot_shim_12cm.py` | Pictures of a shim solution: Bx on a cylinder inside the DSV (side unrolled, end caps) and central planes before/after (real cubes), the cubes ring by ring | `field_cylinder_b<i>.png`, `field_planes_b<i>.png`, `shim_layout_b<i>.png` | ~1 min |
 | `shim_12cm.py` | Passive shim insert (a stack of printed rings in the bore holding 1/8" cubes): placement from a field map or simulated as-built builds, as-built ppm with the cubes' own errors, loads on the cubes and the stack | `shim_<cube>mm/` | ~6 min for 3 builds |
+| `polish_ppm.py` | Homogeneity polish of a finished design: nudges slice z and ring radii (counts fixed, never longer) to minimize ideal ppm at B0 >= a floor | `design.json`, `placements.csv` (`--out`) | ~1 min |
+| `engaging/sweep.sh` | Slurm array on MIT ORCD Engaging running `final_design_12cm.py` over length cap x ppm margin x magnet-count slack, then `tolerance_12cm.py` on each result | `results/12cm/final/<tag>.*` on the cluster | <= ~4 h per task |
+| `engaging/collect.py` | One-line-per-task summary of a sweep (magnets, B0, ppm, as-built rms, Monte Carlo median/p90, length) | stdout | seconds |
 
 Saved outputs live next to the design, e.g. `designs/12cm_bore200/forces.txt`, `assembly.txt`, `insertion.txt`
 (stdout redirected), and `designs/12cm_bore200_84mT/tolerance*.txt`.
@@ -46,5 +49,17 @@ Saved outputs live next to the design, e.g. `designs/12cm_bore200/forces.txt`, `
   One shim ring per main plate (boundaries halfway between plates), cubes at each ring's +z face.
   `--map map.csv` (x, y, z mm, Bx mT): shim a measured map instead of simulated builds; a few hundred to 1,000 points
   on the DSV surface are enough (Bx is harmonic, so its extremes are on the surface).
-- `tolerance_12cm.py`: errors are uniform within +-tol; the field is linearized in the errors and checked against
+- `tolerance_12cm.py`: `--ang-tol` / `--br-tol` add a case at those tolerances (default +-1.5 deg / +-3%, the KJ spec);
+  `--rms` also prints the rms of the de-meaned Bx (what `final_design_12cm.py` minimizes in expectation). Errors are uniform within +-tol; the field is linearized in the errors and checked against
   exact magpylib on a few trials (`--check`).
+
+## Running on MIT ORCD Engaging
+
+`engaging/sweep.sh` documents the environment it expects: a conda env at `~/mag72-env` (Python 3.12, numpy 2.2.6, scipy
+1.18.1, pandas 3.0.6, magpylib 4.5.1, gurobipy 13.0.3, openpyxl) and `module load gurobi/13.0.2` for the MIT token-server
+license. Copy the repo's `field_design_12cm.py`, `final_design_12cm.py` and `utilities/` to `~/magnet_design`, then from
+there `sbatch utilities/engaging/sweep.sh` (mit_normal, 8 CPUs per task: the QOS allows 96 CPUs per user, so all 12
+tasks run at once). A duplicate on `--partition=mit_preemptable --requeue --export=ALL,OUT=results/12cm/final_pre`
+usually starts much sooner; preempted tasks restart from scratch. Login needs Kerberos + Duo
+(`ssh -fN <kerb>@orcd-login.mit.edu` with an SSH ControlMaster so later commands reuse it); jobs keep running with the
+laptop off. Pull results with `rsync -az <host>:magnet_design/results/12cm/final_pre/ results/12cm/final_pre/`.
