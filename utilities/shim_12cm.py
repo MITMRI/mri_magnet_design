@@ -39,6 +39,7 @@ ring), b<i>_layout.csv (ring, z, phi, magnetization angle psi of every cube), b<
 b<i>_cubes.csv (loads per cube), b<i>_insertion.csv (axial force vs insertion). Pictures: plot_shim_12cm.py.
 """
 import argparse
+import json
 import os
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -118,21 +119,51 @@ def as_built(csv, br, br_tol, ang_tol, pos_tol, P_list, seed, builds):
 
 class Stack:
     """Ring geometry: cube centres on radius r at the ring planes z; neighbours at least `gap` apart (centre to
-    centre, so any rotation of either cube fits)."""
+    centre, so any rotation of either cube fits). With ring_od/ring_id the cubes sit midway through the ring wall;
+    otherwise the ring OD is bore - 2 fit. Axial rods (n_rods evenly spaced from rod_phase, diameter rod_d, on the
+    cube radius) pass through every ring: no cube centre within rod_keep (angle) of a rod, which leaves rod_wall of
+    resin between the hole and a cube at any rotation. The rods split each ring into n_rods sectors."""
 
-    def __init__(self, cube, shim_br, ring_z, bore, fit=0.2, ring_wall=1.0, pocket_wall=1.0):
+    def __init__(self, cube, shim_br, ring_z, bore, fit=0.2, ring_wall=1.0, pocket_wall=1.0, ring_od=None,
+                 ring_id=None, n_rods=0, rod_d=2.2, rod_wall=0.8, rod_phase=0.0):
         self.a, self.br = cube, shim_br
         self.z = np.asarray(ring_z, float)
-        self.od = bore - 2 * fit
         half_diag = cube / np.sqrt(2)
-        self.r = self.od / 2 - ring_wall - half_diag
-        self.clear = 2 * (self.r - half_diag - ring_wall)
+        if ring_od:
+            self.od, self.r, self.clear = ring_od, (ring_od + ring_id) / 4, ring_id
+        else:
+            self.od = bore - 2 * fit
+            self.r = self.od / 2 - ring_wall - half_diag
+            self.clear = 2 * (self.r - half_diag - ring_wall)
+        self.wall = min(self.od / 2 - self.r, self.r - self.clear / 2) - half_diag   # thinnest resin, cube at 45 deg
         self.gap = 2 * half_diag + pocket_wall
         self.dphi = 2 * np.arcsin(self.gap / (2 * self.r))
-        self.per_ring = int(2 * np.pi / self.dphi)
+        self.n_rods, self.rod_d, self.rod_phase = n_rods, rod_d, rod_phase
+        self.rods = rod_phase + 2 * np.pi * np.arange(n_rods) / max(n_rods, 1)
+        self.rod_keep = 2 * np.arcsin((rod_d / 2 + rod_wall + half_diag) / (2 * self.r)) if n_rods else 0.0
+        free = 2 * np.pi - n_rods * 2 * self.rod_keep
+        self.per_ring = int(2 * np.pi / self.dphi) if not n_rods else n_rods * (int(free / n_rods / self.dphi) + 1)
 
     def pos(self, ring, phi):
         return np.c_[self.r * np.cos(phi), self.r * np.sin(phi), self.z[ring]]
+
+    def unwrap(self, phi):
+        """angles in [rod_phase, rod_phase + 2 pi)"""
+        return self.rod_phase + np.mod(np.asarray(phi) - self.rod_phase, 2 * np.pi)
+
+    def sector(self, phi):
+        """sector index and its allowed (lo, hi) for unwrapped angles; one sector (the whole ring) without rods"""
+        u = self.unwrap(phi)
+        if not self.n_rods:
+            return np.zeros(len(u), int), np.full(len(u), -np.inf), np.full(len(u), np.inf)
+        k = np.minimum(((u - self.rod_phase) // (2 * np.pi / self.n_rods)).astype(int), self.n_rods - 1)
+        lo = self.rod_phase + 2 * np.pi * k / self.n_rods + self.rod_keep
+        return k, lo, lo + 2 * np.pi / self.n_rods - 2 * self.rod_keep
+
+    def allowed(self, phi):
+        _, lo, hi = self.sector(phi)
+        u = self.unwrap(phi)
+        return (u >= lo) & (u <= hi)
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -161,7 +192,8 @@ class Density:
         self.t = m.addVar(lb=0)
         m.addConstr(Ac @ self.x - self.t <= -d0)
         m.addConstr(-Ac @ self.x - self.t <= d0)
-        m.addConstr(self.x.reshape(self.nr * grid, self.nd).sum(1) <= (2 * np.pi * st.r / grid) / st.gap)
+        cap = np.where(st.allowed(self.phi), (2 * np.pi * st.r / grid) / st.gap, 0.0)       # nothing on a rod
+        m.addConstr(self.x.reshape(self.nr * grid, self.nd).sum(1) <= np.tile(cap, self.nr))
         m.addConstr(self.x.sum() <= max_cubes)
         m.setObjective(self.t, GRB.MINIMIZE)
         m.optimize()
@@ -189,9 +221,26 @@ def place(st, phi, V, offset, max_cubes):
             w = v[np.arange(j - 3, j + 4) % grid].sum(0)
             if np.linalg.norm(w) > 1e-12:
                 sel.append((phi[j], phi[j] + np.arctan2(w[1], w[0]), np.linalg.norm(w)))
-        sel = sorted(sorted(sel, key=lambda s_: -s_[2])[:st.per_ring])
         if not sel:
             continue
+        if st.n_rods:
+            # rods split the ring into sectors: keep what fits in each sector (heaviest first), spread inside it
+            sec, lo, hi = st.sector(np.array([s_[0] for s_ in sel]))
+            for q in np.unique(sec):
+                idx = np.flatnonzero(sec == q)
+                fit = int((hi[idx[0]] - lo[idx[0]]) / st.dphi) + 1
+                idx = idx[np.argsort(-np.array([sel[i][2] for i in idx]))[:fit]]
+                p = np.sort(np.clip(st.unwrap([sel[i][0] for i in idx]), lo[idx[0]], hi[idx[0]]))
+                idx = idx[np.argsort(st.unwrap([sel[i][0] for i in idx]))]
+                for _ in range(2000):
+                    short = np.maximum(st.dphi - np.diff(p), 0)
+                    if len(p) == 1 or short.max() < 1e-7:
+                        break
+                    p = np.clip(p - np.r_[short, 0] / 2 + np.r_[0, short] / 2, lo[idx[0]], hi[idx[0]])
+                for i, pp in zip(idx, p):
+                    rings.append(k); ph.append(pp); ps.append(sel[i][1]); wt.append(sel[i][2])
+            continue
+        sel = sorted(sorted(sel, key=lambda s_: -s_[2])[:st.per_ring])
         p = np.array([s_[0] for s_ in sel])
         for _ in range(500):
             short = np.maximum(st.dphi - np.diff(np.r_[p, p[0] + 2 * np.pi]), 0)
@@ -211,13 +260,19 @@ def refine_cubes(st, B0, P, ring, phi, psi, iters):
     n = len(phi)
     if n == 0:
         return ring, phi, psi
+    phi = st.unwrap(phi)
     o = np.lexsort((phi, ring))
     ring, phi, psi = ring[o], phi[o], psi[o]
+    sec, lo, hi = st.sector(phi)
     nxt = []
     for k in np.unique(ring):
         idx = np.flatnonzero(ring == k)
         if len(idx) > 1:
-            nxt += [(i, j, 0.0) for i, j in zip(idx[:-1], idx[1:])] + [(idx[-1], idx[0], 2 * np.pi)]
+            nxt += [(i, j, 0.0) for i, j in zip(idx[:-1], idx[1:]) if sec[i] == sec[j]]
+            if not st.n_rods:
+                nxt += [(idx[-1], idx[0], 2 * np.pi)]
+    # each cube stays in its sector, clear of the rods (no bounds without rods)
+    bounds = [(l_, h_) if st.n_rods else (None, None) for l_, h_ in zip(lo, hi)] + [(None, None)] * (n + 1)
     h = 1e-5
 
     def fields(ph, ps):
@@ -246,7 +301,7 @@ def refine_cubes(st, B0, P, ring, phi, psi, iters):
         return np.vstack([top, g])
 
     x0 = np.r_[phi, psi, 0.5 * ppm(B0 + fields(phi, psi).sum(0)) * 1.05]
-    res = minimize(lambda x: x[-1], x0, jac=lambda x: np.eye(len(x))[-1], method='SLSQP',
+    res = minimize(lambda x: x[-1], x0, jac=lambda x: np.eye(len(x))[-1], method='SLSQP', bounds=bounds,
                    constraints=[{'type': 'ineq', 'fun': cons, 'jac': cjac}], options={'maxiter': iters, 'ftol': 1e-7})
     return ring, np.mod(res.x[:n], 2 * np.pi), np.mod(res.x[n:2 * n], 2 * np.pi)
 
@@ -443,7 +498,16 @@ def main():
     ap.add_argument('--price', type=float, default=0.22, help='$ per shim cube (B222)')
     ap.add_argument('--mass', type=float, default=0.24, help='g per shim cube (B222)')
     ap.add_argument('--top-gap', type=float, default=0.3, help='cube top below the ring top face, mm')
-    ap.add_argument('--bore', type=float, default=200, help='clear bore of the magnet, mm (ring OD = bore - 2 fit)')
+    ap.add_argument('--bore', type=float, default=200, help='clear bore of the magnet, mm (ring OD = bore - 2 fit; '
+                                                            'only used with --ring-od 0)')
+    ap.add_argument('--ring-od', type=float, default=198, help='printed ring OD, mm (0: from --bore); cubes midway '
+                                                               'between OD and ID')
+    ap.add_argument('--ring-id', type=float, default=188, help='printed ring ID, mm')
+    ap.add_argument('--rods', type=int, default=4, help='axial rods through every ring, evenly spaced, on the cube '
+                                                        'radius; no cubes there')
+    ap.add_argument('--rod-d', type=float, default=2.2, help='rod hole diameter, mm (M2 rod + clearance)')
+    ap.add_argument('--rod-wall', type=float, default=0.8, help='least resin between a rod hole and a cube, mm')
+    ap.add_argument('--rod-phase', type=float, default=0, help='angle of the first rod, deg (0 = +x = B0)')
     ap.add_argument('--targets', type=float, nargs='+', default=[100, 50],
                     help='ppm targets for the continuous optimum (fewest cubes that reach each)')
     ap.add_argument('--max-cubes', type=int, default=200)
@@ -462,10 +526,14 @@ def main():
     # +z (top) face, the pocket open to the top and closed by the next ring
     pz = np.sort(pd.read_csv(a.csv).z.round(1).unique())
     bounds = np.r_[pz[0] - BLOCK[2] / 2, (pz[:-1] + pz[1:]) / 2, pz[-1] + BLOCK[2] / 2]
-    st = Stack(a.cube, a.shim_br, bounds[1:] - a.cube / 2 - a.top_gap, a.bore)
+    st = Stack(a.cube, a.shim_br, bounds[1:] - a.cube / 2 - a.top_gap, a.bore, ring_od=a.ring_od or None,
+               ring_id=a.ring_id, n_rods=a.rods, rod_d=a.rod_d, rod_wall=a.rod_wall, rod_phase=np.deg2rad(a.rod_phase))
     out = os.path.join(os.path.dirname(a.csv), f'shim_{a.cube:g}mm' + ('_map' if a.map else ''))
     os.makedirs(out, exist_ok=True)
     logf = open(os.path.join(out, 'shim.log'), 'w')
+    with open(os.path.join(out, 'stack.json'), 'w') as f:
+        json.dump(dict(ring_od=st.od, ring_id=st.clear, r=st.r, cube=st.a, rods_deg=np.degrees(st.rods).tolist(),
+                       rod_d=st.rod_d, rod_keep_deg=np.degrees(st.rod_keep)), f, indent=1)
 
     def log(s):
         s = f'[{time.time() - T0:6.0f} s] {s}'
@@ -493,7 +561,9 @@ def main():
     log(f'shim stack: {len(st.z)} ring planes at z = {", ".join(f"{z:.0f}" for z in st.z)} mm; ring OD {st.od:.1f}, '
         f'cube centres at r {st.r:.2f}, clear bore {st.clear:.1f} mm; {a.cube} mm cubes lying flat '
         f'(Br {a.shim_br:.0f} mT, errors +-{a.shim_br_tol}% / +-{a.shim_ang_tol} deg / +-{a.shim_pos_tol} mm), at most {st.per_ring} per ring, '
-        f'{a.max_cubes} in total')
+        f'{a.max_cubes} in total; thinnest resin outside a cube {st.wall:.2f} mm'
+        + (f'; {st.n_rods} rods (hole {st.rod_d} mm) at {", ".join(f"{d:.0f}" for d in np.degrees(st.rods))} deg, no '
+           f'cube centre within {np.degrees(st.rod_keep):.2f} deg ({st.r * st.rod_keep:.2f} mm) of a rod' if st.n_rods else ''))
     for b, ((Bopt, Bchk), bmag, bp) in enumerate(builds):
         log(f'build {b}: unshimmed {ppm(Bchk):.0f} ppm, B0 {Bchk.mean():.2f} mT')
         if not a.map:
@@ -503,6 +573,11 @@ def main():
         results = list(ex.map(run_build, jobs))
     rows = [r for res_, _, _ in results for r in res_]
     for b, (_, best, lines) in enumerate(results):
+        ok = st.allowed(best[2])
+        d = np.abs((st.unwrap(best[2])[:, None] - st.rods[None] + np.pi) % (2 * np.pi) - np.pi).min(1) if st.n_rods \
+            else np.array([np.inf])
+        log(f'build {b}: {len(best[2])} cubes, all clear of the rods: {bool(ok.all())} (closest centre '
+            f'{st.r * d.min():.2f} mm from a rod)')
         for line in lines:
             logf.write(f'build {b}: {line}\n')
         pd.DataFrame(dict(ring=best[1], z=st.z[best[1]], phi_deg=np.degrees(best[2]), psi_deg=np.degrees(best[3]))

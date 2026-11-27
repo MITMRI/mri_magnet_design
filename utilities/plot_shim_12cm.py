@@ -10,6 +10,7 @@ Writes field_cylinder_b<N>.png (field on a cylinder in the imaging region: side 
 field_planes_b<N>.png and shim_layout_b<N>.png into the shim folder.
 """
 import argparse
+import json
 import os
 
 import magpylib as magpy
@@ -60,7 +61,20 @@ def main():
     lay = pd.read_csv(os.path.join(a.shim_dir, f'b{b}_layout.csv'))
     rings = pd.read_csv(os.path.join(a.shim_dir, 'rings.csv')) if os.path.exists(
         os.path.join(a.shim_dir, 'rings.csv')) else None
-    r = S.Stack(a.cube, a.shim_br, [0], a.bore).r
+    geo = os.path.join(a.shim_dir, 'stack.json')
+    if os.path.exists(geo):                             # ring wall and rods as shim_12cm.py used them
+        geo = json.load(open(geo))
+        r, ring_od, ring_id, rods, rod_d = geo['r'], geo['ring_od'], geo['ring_id'], geo['rods_deg'], geo['rod_d']
+    else:
+        r, ring_od, ring_id, rods, rod_d = S.Stack(a.cube, a.shim_br, [0], a.bore).r, a.bore, None, [], 0
+
+    def draw_ring(ax, lw):
+        """ring OD and ID (solid) and the rod holes"""
+        for d in (ring_od, ring_id):
+            if d:
+                ax.add_patch(Circle((0, 0), d / 2, fill=False, ec=MUTED, lw=lw))
+        for t in np.deg2rad(rods):
+            ax.add_patch(Circle((r * np.cos(t), r * np.sin(t)), rod_d / 2, facecolor=MUTED, edgecolor='none'))
     phi, psi = np.deg2rad(lay.phi_deg.to_numpy()), np.deg2rad(lay.psi_deg.to_numpy())
     spos = np.c_[r * np.cos(phi), r * np.sin(phi), lay.z.to_numpy()]
     squat = R.from_euler('z', psi[:, None]).as_quat()
@@ -189,7 +203,7 @@ def main():
         ax = fig.add_subplot(gs[k // cols, k % cols])
         sel = np.isclose(lay.z, z, atol=0.05)
         ax.add_patch(Circle((0, 0), r, fill=False, ec=MUTED, lw=0.8, ls=(0, (3, 3))))
-        ax.add_patch(Circle((0, 0), a.bore / 2, fill=False, ec=MUTED, lw=0.6))
+        draw_ring(ax, 0.6)
         draw_cubes(ax, sel, half * 5)
         span = '' if rings is None else f'ring z {rings.z_bottom[k]:+.0f}..{rings.z_top[k]:+.0f}, '
         ax.set_title(f'{span}cubes at z {z:+.1f}\n{int(sel.sum())} cubes', fontsize=8.5, color=INK)
@@ -210,14 +224,14 @@ def main():
     ax = fig.add_subplot(gs[-1, cols - 2:])
     if best[1] is not None:
         sel = np.isclose(lay.z, best[1], atol=0.05)
-        ax.add_patch(Circle((0, 0), a.bore / 2, fill=False, ec=MUTED, lw=0.8))
+        draw_ring(ax, 0.8)
         ax.add_patch(Circle((0, 0), r, fill=False, ec=MUTED, lw=0.6, ls=(0, (3, 3))))
         draw_cubes(ax, sel, half * 2.2)
         cx, cy = r * np.cos(best[2]), r * np.sin(best[2])
         ax.set_xlim(cx - 18, cx + 18); ax.set_ylim(cy - 18, cy + 18); ax.set_aspect('equal')
         ax.set_title(f'True size, most crowded spot (cubes at z {best[1]:+.1f}): closest centres '
                      f'{2 * r * np.sin(best[0] / 2):.2f} mm,\n>= {2 * r * np.sin(best[0] / 2) - a.cube * np.sqrt(2):.1f}'
-                     f' mm of resin between cubes at any rotation; solid arc = ring OD', fontsize=8.5, color=INK)
+                     f' mm of resin between cubes at any rotation; solid arcs = ring OD / ID, grey dots = rod holes', fontsize=8.5, color=INK)
         ax.tick_params(labelsize=7)
         ax.set_xlabel('x (mm)', fontsize=8, color=MUTED); ax.set_ylabel('y (mm)', fontsize=8, color=MUTED)
     ax = fig.add_subplot(gs[-1, :cols - 2])
@@ -226,6 +240,8 @@ def main():
               color=NORTH, zorder=3)
     for z in zs:
         ax.axhline(z, color=MUTED, lw=0.4, ls=(0, (3, 3)))
+    for t in rods:
+        ax.axvline(t % 360, color=MUTED, lw=1.2)
     if rings is not None:
         for zb in np.r_[rings.z_bottom, rings.z_top.iloc[-1]]:
             ax.axhline(zb, color=INK, lw=0.6)
@@ -233,7 +249,7 @@ def main():
     ax.set_xlabel('angle around the bore (deg, 0 = +x)', fontsize=9, color=MUTED)
     ax.set_ylabel('z (mm)', fontsize=9, color=MUTED)
     ax.set_title('Unrolled: every cube (arrow = magnetization relative to the radial direction: right = outward, '
-                 'up = +tangential); solid lines = ring boundaries, dashed = cube planes', fontsize=9, color=INK)
+                 'up = +tangential); solid lines = ring boundaries, dashed = cube planes, vertical = rods', fontsize=9, color=INK)
     fig.suptitle(f'Shim cubes, build {b}: {len(lay)} x {a.cube} mm cubes at r {r:.1f} mm (true size; arrows = magnetization, '
                  f'red = north half)', fontsize=12, color=INK)
     fig.tight_layout()

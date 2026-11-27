@@ -9,12 +9,12 @@ magnets, then the best as-built homogeneity (block errors +-1.5 deg, +-3% Br, +-
 | B0 | **72.18 mT** (Br = 1.30 T; scales linearly with Br) |
 | Homogeneity (ideal magnets) | **48.1 ppm** peak-to-peak of Bx over the 120 mm sphere (20,000 surface points) |
 | As built, unshimmed | **4,123 ppm median, 5,641 p90** (2,000 Monte Carlo builds, +-1.5 deg / +-3% Br / +-0.1 mm) |
-| As built, shimmed | **236-316 ppm median** over 3 simulated builds with 42-71 shim cubes (below) |
+| As built, shimmed | **266-334 ppm median** (worst p90 368) over 3 simulated builds with 44-68 shim cubes (below) |
 | Main magnets | **702** x K&J **BX088SH** (N42SH, 1" x 1/2" x 1/2" = 25.4 x 12.7 x 12.7 mm, magnetized through a 1/2" face) |
-| Shim magnets | 42-71 per shim (buy ~100) x K&J **B222** (N42 1/8" cube, 3.175 mm) |
+| Shim magnets | 44-68 per shim (buy ~100) x K&J **B222** (N42 1/8" cube, 3.175 mm) |
 | Magnet mass | **21.6 kg** (main blocks; shim cubes add ~10-17 g) |
 | Magnet cost | ~**$7,850** for 702 BX088SH at K&J's 500-999 price (~$11.18 each, Nov 2026; check before ordering) + ~$22 for 100 B222 |
-| Bore ID (plastic) | **201.1 mm** (2 mm wall); shim insert leaves a 186.6 mm clear bore |
+| Bore ID (plastic) | **201.1 mm** (2 mm wall); shim insert (rings r 94-99 mm) leaves a 188 mm clear bore |
 | OD (plastic) | **325.0 mm** (2 mm wall) |
 | Magnet length | **333.8 mm** end to end (12.0 mm shorter than the 84 mT design, 24 mm shorter than the 96 mT one) |
 | Plates | **9** (slices at z = 0, +-34.2, +-76.2, +-124.2, +-154.2 mm) |
@@ -137,8 +137,11 @@ case, ppm peak-to-peak over the 120 mm sphere surface (ideal 48.1). Full table:
 
 `utilities/shim_12cm.py designs/12cm_72mT/placements.csv --targets 100 50` (folder [shim_3.175mm/](shim_3.175mm));
 pictures from `utilities/plot_shim_12cm.py`. A stack of 9 printed rings, one per main plate
-([rings.csv](shim_3.175mm/rings.csv), heights 27.7-45 mm), ring OD 199.6 mm, cube centres at r = 96.55 mm,
-**clear bore 186.6 mm**. Cubes lie flat in pockets at each ring's +z face, any angle around the ring and any
+([rings.csv](shim_3.175mm/rings.csv), heights 27.7-45 mm), **5 mm wall: ring OD 198 / ID 188 mm**, cube centres
+midway at r = 96.5 mm (0.25 mm of resin at the ID/OD when a cube sits at 45 deg). **4 M2 rods** run through the
+stack at r = 96.5 mm, 0/90/180/270 deg (0 = +x = B0; 2.2 mm holes): no cube centre within 4.15 mm (2.46 deg) of a rod,
+which leaves >= 0.8 mm of resin between a hole and a cube at any rotation ([stack.json](shim_3.175mm/stack.json)).
+Rods at 45/135/225/315 deg were also tried: 325 / 322 / 306 ppm median, worse on two of the three builds. Cubes lie flat in pockets at each ring's +z face, any angle around the ring and any
 magnetization angle in the ring plane. The rings need keys to fix their rotation, and are reprinted for each shim
 solution. Same method and error model as the [96 mT design's shim](../12cm_bore200/README.md#passive-shim-insert).
 
@@ -147,13 +150,14 @@ errors, one installation (median / p90 over 300 installations); peak-to-peak Bx 
 
 | Build | Unshimmed | Target 100 ppm: cubes, as built | Target 50 ppm: cubes, as built |
 |---|---|---|---|
-| 0 | 4,398 | 32, 375 / 415 | 42, **316 / 342** |
-| 1 | 3,440 | 35, 384 / 412 | 53, **253 / 277** |
-| 2 | 3,312 | 42, 420 / 438 | 71, **236 / 270** |
+| 0 | 4,398 | 33, 366 / 389 | 44, **334 / 368** |
+| 1 | 3,440 | 35, 412 / 438 | 53, **273 / 301** |
+| 2 | 3,312 | 41, 470 / 500 | 68, **266 / 302** |
 
-Use the 50 ppm target layout: 42-71 cubes per shim (buy ~100, ~$22). Cubes land in rings 0-6 (mostly 1-6); rings 7-8
-stay empty in these builds. Loads are tiny: at most 0.70 N and 4.2 N mm on a cube, < 0.6 N net on the stack, < 3.2 N
-while sliding it in; reverse field on a cube at most 120 kA/m vs >= 955 kA/m coercivity. For the real magnet, shim
+(Before the rods and the 94-99 mm wall, with any angle allowed: 316 / 253 / 236 ppm median at 50 ppm.)
+Use the 50 ppm target layout: 44-68 cubes per shim (buy ~100, ~$22). Cubes land in rings 0-6 (mostly 1-6); rings 7-8
+stay empty in these builds. Loads are tiny: at most 0.70 N and 3.6 N mm on a cube, < 0.7 N net on the stack, < 3.4 N
+while sliding it in; reverse field on a cube at most 126 kA/m vs >= 955 kA/m coercivity. For the real magnet, shim
 from a measured map: `--map map.csv` (x, y, z mm, Bx mT; ~500-1,000 points on the DSV surface).
 
 Build 0 (the worst unshimmed), real cubes, one installation:
