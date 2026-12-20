@@ -14,7 +14,7 @@ as-built homogeneity** (block errors +-1.5 deg, +-3% Br, +-0.1 mm), then the **s
 | B0 | **72.00 mT** (Br = 1.30 T; scales linearly with Br) | 72.18 mT |
 | Homogeneity (ideal magnets) | **55.7 ppm** p-p of Bx, 120 mm sphere (20,000 points) | 48.1 ppm |
 | As built, unshimmed (2,000 builds) | **4,397 ppm median, 5,856 p90** | 4,123 / 5,641 |
-| As built, shimmed | **245-274 ppm median** (worst p90 279), 6 builds, **two passes: 38 K&J B222 1/8" + 43-121 B111 1/16" cubes** (81-159 in all, median 97); best homogeneity: 72-76 ppm with 312-344 1/16" cubes alone | 266-334 (1/8" cubes, sparser check) |
+| As built, shimmed | **one pass, 74 cubes (38 K&J B222 1/8" + 36 B111 1/16"): 273-327 ppm median, p90 297-350**, 6 builds; two passes (~100 cubes, re-map between): 245-274 median; best homogeneity: 72-76 ppm with 312-344 1/16" cubes alone | 266-334 (1/8" cubes, sparser check) |
 | Main magnets | **668** x K&J **BX088SH** (N42SH, 25.4 x 12.7 x 12.7 mm, magnetized through a 1/2" face) | 702 |
 | Magnet mass | **20.5 kg** | 21.6 kg |
 | Magnet cost | ~**$7,470** (668 x ~$11.18, K&J 500-999 price, Nov 2026) | ~$7,850 |
@@ -165,9 +165,48 @@ another.
 - Filling a plate: a seated block is pulled toward the open face by up to 13.6 N while a neighbour is half inserted;
   the inserted block is sucked in by up to 30 N. Light friction fit or hold-down plate while filling.
 
-## Passive shim: two passes, ~100 cubes (build target)
+## Passive shim: one pass, 74 cubes (build target)
 
-The fewest cubes that reach < 300 ppm as built. [`utilities/shim_two_pass_12cm.py`](../../utilities/shim_two_pass_12cm.py),
+One map, one set of rings, at most 75 cubes, as-built p90 <= 350 ppm on every build tried.
+[`utilities/shim_one_pass_12cm.py`](../../utilities/shim_one_pass_12cm.py), folder [shim_one_pass/](shim_one_pass):
+
+```
+utilities/shim_one_pass_12cm.py designs/12cm_fdm_72mT/placements.csv --map map.csv --cap 74 --out shim
+```
+
+(simulated here with `--build N [--build-seed 2]` instead of `--map`). ~5 min on 12 cores: fields from
+[`utilities/fastshim.py`](../../utilities/fastshim.py) (numba, magpylib's exact cuboid formula, checked to 1e-11). In a
+single pass every cube's own error (+-3% Br, +-1.5 deg, +-0.1 mm) stays in the final field, so the tool optimizes the
+as-built spread, not the perfect-cube field: it minimizes the peak-to-peak of B +- 1.25 sigma, where sigma(p) is the
+spread the cube errors put on each DSV point. Steps: 1/8" cubes (continuous optimum, rounded, grid search, sequential-LP
+refinement), then 1/16" cubes on top (continuous optimum of what is left, grid search), then every cube refined
+together; checked on 8,000 points with 300 installations of the cubes' errors.
+
+| Build | Unshimmed | Cubes | Perfect cubes | **As built, median / p90** |
+|---|---|---|---|---|
+| 0 | 4,396 | 38 + 36 = 74 | 270 | **300 / 319** |
+| 1 | 3,214 | 38 + 36 = 74 | 257 | **288 / 304** |
+| 2 | 5,697 | 38 + 36 = 74 | 297 | **327 / 350** |
+| 0, seed 2 | 5,947 | 38 + 36 = 74 | 238 | **273 / 297** |
+| 1, seed 2 | 5,140 | 38 + 36 = 74 | 270 | **303 / 327** |
+| 2, seed 2 | 6,292 | 38 + 36 = 74 | 230 | **275 / 303** |
+
+- **Fewer cubes cost ppm:** build 2 with 60 cubes (38 + 22) is 369 / 391. On the real magnet run the tool on the map
+  with a few `--cap` values (5 min each) and install the smallest that meets the target; build 2 needs all 74.
+- **Rings and clearances:** the 195 / 185 rings below (5 mm wall, SLA, Form 4L), both sizes at r 95 mm in pockets at
+  each ring's +z face; all six layouts keep >= 1.0 mm of resin between cubes and >= 0.8 mm to the M2 rod holes.
+- **Parts:** 38 B222 + 36 B111; buy ~50 + ~50. Loads as in the two-pass section (same rings and radius).
+- **Search luck:** results vary ~20 ppm with `--search-seed`; on the real map, a second seed costs 5 min.
+- The map has to be good to ~20 ppm (1.5 uT at 72 mT); map noise is not simulated.
+
+Worst build (2): field unshimmed and shimmed (real cubes, one installation) and the cubes ring by ring at true size:
+
+![field, one-pass shim](shim_two_pass/field_b2.png)
+![one-pass layout](shim_two_pass/layout_b2.png)
+
+## Passive shim: two passes, ~100 cubes (alternative: lower ppm, needs a second map)
+
+The fewest cubes that reach < 300 ppm as built, at the cost of a second map and reprinted rings. [`utilities/shim_two_pass_12cm.py`](../../utilities/shim_two_pass_12cm.py),
 folder [shim_two_pass/](shim_two_pass):
 
 1. **Pass 1:** 38 K&J B222 1/8" cubes, designed from a map of the bare magnet, take out the bulk (4,400 -> ~350 ppm).
@@ -213,10 +252,8 @@ the bad tail (5,100-6,300 ppm against a 4,397 median). Pass 2 was designed on on
 - **The maps** have to be good to ~20 ppm (1.5 uT at 72 mT) on 1,000-2,000 points of the DSV surface; map noise is not
   simulated. Probe temperature drift alone can exceed that: re-measure a reference point during the map.
 
-Build 2: field after each pass (real cubes, one installation) and the cubes ring by ring at true size:
-
-![field after each pass](shim_two_pass/field_b2.png)
-![two-pass layout](shim_two_pass/layout_b2.png)
+(The pictures `shim_two_pass/field_b2.png` and `layout_b2.png` now show the one-pass shim above; the two-pass
+layouts are in the pass csv files and `utilities/plot_two_pass_12cm.py` redraws them.)
 
 Also tried for few cubes (build 0 unless noted, as built): **1/8" + 1/16" in one pass**, at most 75 cubes: 290 / 336 / 321
 ppm on builds 0-2, and 313-336 with 100-125 (the single pass also keeps every 1/8" cube's error, ~60 ppm);

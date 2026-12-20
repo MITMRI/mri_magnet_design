@@ -1,0 +1,11 @@
+[     5 s] b0s2_c74: 8000 check points; field 5947 ppm, B0 71.986 mT; cap 74, k 1.25
+[    11 s] b0s2_c74: candidates: 36480 x 3.175 mm, 73600 x 1.5875 mm
+[    21 s] b0s2_c74: 3.175 mm continuous optimum: 230 ppm needs 27.8 cubes of magnet; rounded 29 cubes, 29 kept: 1620 ppm perfect on the grid
+[   111 s] b0s2_c74: 1/8" cubes, perfect field (429 kicks): 38 cubes, 548.0 ppm on the grid
+[   111 s] b0s2_c74: 1/8" cubes: 38 cubes, band 627 on the check points (perfect 559)
+[   117 s] b0s2_c74: 1/8" cubes refined (85 steps): band 512.1 ppm on the check points (perfect 493.2)
+[   129 s] b0s2_c74: 1.5875 mm continuous optimum: 200 ppm needs 83.4 cubes of magnet; rounded 81 cubes, 36 kept: 430 ppm perfect on the grid
+[   249 s] b0s2_c74: 1/16" cubes, robust band (307 kicks): 36 cubes, 428.8 ppm on the grid
+[   249 s] b0s2_c74: all cubes: 74 cubes, band 439 on the check points (perfect 411)
+[   281 s] b0s2_c74: all cubes refined (150 steps): band 254.1 ppm on the check points (perfect 237.7)
+[   286 s] b0s2_c74: RESULT 74 cubes (38 x 1/8", 36 x 1/16"): perfect 238 ppm, band 254, as built 273 median / 297 p90 (300 installations), 4.8 min
