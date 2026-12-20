@@ -1,0 +1,223 @@
+# 12cm_fdm_72mT: final design for FDM plates, 72 mT, 668 magnets, 337.4 mm long
+
+[12cm_72mT](../12cm_72mT/README.md) redone for **FDM-printed plates on a Bambu H2S** (320 x 340 mm bed) and a shim
+insert that lies flat on a **Form 4L** (196 mm bed width): holder OD 325 -> **319 mm**, holder ID 201.1 -> **198.0 mm**,
+shim ring OD/ID 198/188 -> **195/185 mm**, every wall between magnets **1.6 mm** (was 2 mm between rings and at the
+bore/OD, 1.5 mm in a ring). Same objectives in the same order: 72 mT, then the **fewest magnets**, then the **best
+as-built homogeneity** (block errors +-1.5 deg, +-3% Br, +-0.1 mm), then the **shortest length**.
+
+**The homogeneity cap had to move from 50 to 56 ppm.** In the smaller envelope, 72 mT within 50 ppm is impossible
+(proven: at most 59.1 mT; section below). 72 mT needs at least 55.1 ppm (proven bound), so the cap is 56 ppm.
+
+| | this design | 12cm_72mT (previous) |
+|---|---|---|
+| B0 | **72.00 mT** (Br = 1.30 T; scales linearly with Br) | 72.18 mT |
+| Homogeneity (ideal magnets) | **55.7 ppm** p-p of Bx, 120 mm sphere (20,000 points) | 48.1 ppm |
+| As built, unshimmed (2,000 builds) | **4,397 ppm median, 5,856 p90** | 4,123 / 5,641 |
+| As built, shimmed | **411-503 ppm median** (worst p90 540), 3 builds, 37-40 shim cubes | 266-334 (worst p90 368) |
+| Main magnets | **668** x K&J **BX088SH** (N42SH, 25.4 x 12.7 x 12.7 mm, magnetized through a 1/2" face) | 702 |
+| Magnet mass | **20.5 kg** | 21.6 kg |
+| Magnet cost | ~**$7,470** (668 x ~$11.18, K&J 500-999 price, Nov 2026) | ~$7,850 |
+| Holder ID / OD (plastic) | **198.0 / 319.0 mm** (1.6 mm walls) | 201.1 / 325.0 mm |
+| Shim insert | rings **OD 195 / ID 185 mm**, cube centres r 95 mm, 185 mm clear bore | 198 / 188, r 96.5 |
+| Magnet length | **337.4 mm** | 333.8 mm |
+| Plates | **10** (z = +-14.2, +-44.2, +-80.2, +-126.3, +-156.0 mm; no plate at z = 0) | 9 |
+| Min gaps | 2.02 mm in a ring, 1.98 mm between rings of a plate, 3.00 mm between plates ([gap_check.txt](gap_check.txt)) | 2.41 / 2.08 / 4.60 |
+| Halves push apart with | **1,102 N** (112 kgf) | 529 N |
+
+34 fewer magnets than 12cm_72mT; the price is 7.6 ppm of ideal homogeneity, 4-7% worse as-built spread before
+shimming, ~1.5x the shimmed ppm (about 20% of that from the smaller shim ring, checked below), 3.6 mm more length,
+one more plate and twice the force between the halves.
+
+## Layout (rings: n blocks @ radius of block centres, mm)
+
+| Plate z | Inner | Middle | Outer | Blocks per plate |
+|---|---|---|---|---|
+| +-14.20 | | 43 @ 136.69 | | 43 |
+| +-44.16 | | 20 @ 129.36 | 45 @ 148.92 | 65 |
+| +-80.16 | | 22 @ 121.88 | 46 @ 148.92 | 68 |
+| +-126.32 | | 22 @ 127.03 | 45 @ 146.67 | 67 |
+| +-156.00 | 35 @ 109.58 | 36 @ 129.20 | 20 @ 148.92 | 91 |
+
+Every block: [placements.csv](placements.csv) (x, y, z of the block centre in mm; rot_z_deg = magnetization angle
+from +x; block length along z). **Build from placements.csv, not from rounded radii**: rounding the ring radii to
+0.01 mm costs ~10 ppm of ideal homogeneity on this design (the +-14.2 ring alone moves it 56 -> 67 ppm for 0.003 mm);
+the as-built spread is hundreds of times larger, so this only matters for reproducing the 55.7 ppm number.
+Specs and optimizer settings: [design.json](design.json) (radii to 0.1 um). Optimizer output: [run.log](run.log).
+
+The two middle plates (+-14.2) are 3 mm apart and hold one 43-block ring each; they could be printed as one part with
+a 3 mm web if the printer and the pocket retention allow it (see forces).
+
+## Why not 50 ppm
+
+The envelope shrinks the outer ring radius by 3 mm (rmax 151.5 -> 148.9) and moves the inner rings in by 1.5 mm, so
+every ring is closer to the 120 mm sphere. The residual that limits homogeneity in these designs is the (4,4)
+spherical harmonic (cos 4 phi): each block's contribution to it has the same sign at every field-carrying position, so
+it cannot be cancelled by placement, only diluted by putting magnets farther out, and it grows ~ (r_sphere / r_ring)^4.
+The previous design spent ~24 of its 25 ppm half-band on it; here it is ~28 ppm. Proven with Gurobi on this grid
+(not a solver tolerance artefact: the same bounds come out of a re-scaled formulation and NumericFocus 3):
+
+- max B0 within 50 ppm (margin 1): **59.1 mT** at 345 mm (59.1 at 360, 59.7 at 380 mm: length does not help);
+- min ppm at 72 mT: **55.1 ppm** bound (55.2 found), 345 mm cap; 62 mT -> 50.4 ppm, 65 mT -> 52.4 ppm.
+
+Checked as well: the previous 702-block layout shifted 1.5 mm inward gives 979 ppm, and its ring topology on the new
+grid is infeasible even with continuous magnet counts. 50 ppm at 72 mT needs about the old envelope; a 323 / 199 mm
+holder reaches >= 81.9 mT within 50 ppm, 321 / 198.5 mm ~64 mT.
+
+## How it was generated
+
+`final_design_12cm.py` (repo root), the same three-stage Gurobi MILP as 12cm_72mT, on a finer radial grid
+(17 radii 2.455 mm apart, anchored at the OD, x 74 z positions 2 mm apart; 300 check points on a quarter sphere):
+
+```bash
+python final_design_12cm.py results/12cm_fdm/L345_p56_m0.5_g2.455.xlsx --b0 72 --b0-max 72.5 --ppm 56 --margin 0.5 \
+    --max-length 345 --max-od 319 --bore 198 --bore-wall 1.6 --od-wall 1.6 --layer-wall 1.6 --ring-wall 1.6 \
+    --dr-grid 2.455 --sensors 1200 --slack-count 0 --t-start 300 --t-count 7200 --t-var 5400 --t-len 1800 \
+    --jobs 6 --threads 6
+python utilities/polish_slp_12cm.py results/12cm_fdm/L345_p56_m0.5_g2.455.json \
+    results/12cm_fdm/L345_p56_m0.5_g2.455_placements.csv --iters 40 --out designs/12cm_fdm_72mT/placements.csv
+```
+
+0. Starting design: max B0 at the ppm cap (72.43 mT, bound 72.50).
+1. **Fewest magnets: 668, proven optimal** (gap 0%).
+2. Best as-built homogeneity at 668: 1,007 ppm rms predicted (within 0.3% of the proven best); the Monte Carlo
+   gives 937 ppm median rms.
+3. Shortest length at that count and as-built error: 337.8 mm, proven optimal.
+4. Exact field: 72.03 mT / 56.24 ppm (the 300 MILP points miss the worst spots by ~0.7 ppm). The built-in SLSQP
+   polish stalls on this design; the new **sequential-LP polish** (`utilities/polish_slp_12cm.py`: exact
+   finite-difference Jacobian, minimax LP over the 20,000 check points, trust region) moves z by <= 0.18 mm and radii
+   by <= 0.22 mm: **72.00 mT / 55.72 ppm**, 337.4 mm. Allowing it the full 345 mm length gives the same result.
+
+Runs that lost: the 4.91 mm grid (9 radii) gives 683 magnets at 58.7 ppm exact; margin 1 (design to 55 ppm) is below
+the 55.1 ppm floor and finds nothing; capping B0 at 72.25 mT also finds nothing (the 72 mT designs sit at 72.3-72.4
+before stage 1). Logs: `results/12cm_fdm/` (not in git).
+
+## 3D views
+
+`python utilities/plot_design_3d.py designs/12cm_fdm_72mT/placements.csv`. Red = north side of each block.
+
+| Isometric | Cutaway (y > 0 half) |
+|---|---|
+| ![iso](magnets_iso.png) | ![cutaway](magnets_cutaway.png) |
+| **End (along the bore)** | **Side** |
+| ![end](magnets_end.png) | ![side](magnets_side.png) |
+
+Plate with the most blocks (z = +-156.0, 91 blocks), `utilities/plot_slice_2d.py ... --id 198.0 --od 319 --bore 198`:
+
+![slice](slice_z+156.png)
+
+## As-built tolerance (unshimmed)
+
+`python utilities/tolerance_12cm.py designs/12cm_fdm_72mT/placements.csv --pos-tol 0.1 --rms`, 2,000 random builds
+per case, ppm peak-to-peak over the 120 mm sphere surface (ideal 55.7). Full table:
+[tolerance_pos0.1.txt](tolerance_pos0.1.txt). The linear model matches exact magpylib builds to < 0.3%.
+
+| Errors (uniform within) | median ppm | p90 ppm | 12cm_72mT median / p90 |
+|---|---|---|---|
+| position +-0.1 mm | 565 | 745 | 524 / 692 |
+| + Br +-1.5% | 1,833 | 2,508 | 1,689 / 2,327 |
+| + angle +-1 deg | 1,870 | 2,483 | 1,753 / 2,391 |
+| all: 0.1 mm, 1 deg, 0.5% | 1,951 | 2,602 | 1,839 / 2,467 |
+| **all: 0.1 mm, 1.5 deg, 3% (K&J spec)** | **4,397** | **5,856** | 4,123 / 5,641 |
+| all: 0.1 mm, 3 deg, 1.5% | 5,621 | 7,528 | 5,311 / 7,173 |
+
+B0 spread (K&J spec): 0.066 mT sd.
+
+## Systematic print errors (new)
+
+The Monte Carlo draws every block's error independently. A printed holder also errs *together*: FDM shrinkage
+scales a whole plate, a plate's pocket ring can come out a little large, a stack of plates can be long or short.
+`python utilities/systematic_12cm.py designs/12cm_fdm_72mT/placements.csv` ([systematic.txt](systematic.txt)),
+exact field, ideal blocks:
+
+| Error | ppm | B0 |
+|---|---|---|
+| every plate scaled -0.2% / +0.2% (0.28 mm at r 140) | 117 / 101 | +0.42% / -0.42% |
+| every plate scaled -0.5% / +0.5% | 245 / 216 | +1.06% / -1.05% |
+| every ring radius -0.1 / +0.1 mm | 95 / 83 | |
+| one ring's radius +-0.1 mm (both mirrored plates) | 63-795 (worst: the 43-block ring at +-14.2) | |
+| one plate pair 0.1 mm out / in | 140-713 (worst: +-44.2) | |
+| plate stack 0.3% short / long | 141 / 157 | |
+
+12cm_72mT is about the same (one ring +-0.1 mm: 93-415 ppm; one plate pair: 122-779 ppm). All of these are
+small next to the 4,400 ppm random spread, and the shim removes them with the rest; uncompensated shrinkage mostly
+moves B0 (~0.2% per 0.1% of scale). Compensate the known shrinkage of the filament in the slicer, and keep the
++-14.2 rings and the +-44.2 plate spacing accurate (spacers or a stiff stack) if a printer has to be picked over
+another.
+
+## Forces and assembly
+
+`utilities/forces_12cm.py` ([forces.txt](forces.txt), per-block [forces.csv](forces.csv)),
+`utilities/assembly_12cm.py` ([assembly.txt](assembly.txt)), `utilities/insertion_12cm.py`
+([insertion.txt](insertion.txt)). Br 1.3 T, ideal blocks.
+
+- **The two halves push apart with 1,102 N (112 kgf)**, twice 12cm_72mT's 529 N: the two 43-block rings at +-14.2
+  are only 3 mm apart and repel each other with 744 N. Clamp with non-magnetic (316 / brass) tie rods through stiff
+  end plates: 184 N per rod with 6 rods when closed.
+- Per block: max force 43.4 N (radial 41.9, tangential 29.5, axial 27.8 N), max torque 0.93 N m. The axial maximum
+  is in the +-14.2 plates: **every block there is pushed 27.8 N away from the midplane** (vs 13.4 N max before), so
+  those pockets need a solid floor on the outboard side (or a retaining plate), not just friction.
+- Axial load the holder carries: at most 1,102 N, at the +-14.2 plates (412 N at +-80.2 outboard).
+- Stacking plate by plate: 17-34 kgf per plate, 97-112 kgf for the step that brings the two middle plates together.
+  On long rods (frictionless): rods >= ~1.2 m keep the end-nut force under 2 kgf at the start of closing; 1.0 m
+  rods: 2.2 kgf.
+- Worst axial force on one block at any assembly step: 34.6 N (adding the +14.2 plate onto the -14.2 one); in the
+  finished magnet 27.8 N.
+- Filling a plate: a seated block is pulled toward the open face by up to 13.6 N while a neighbour is half inserted;
+  the inserted block is sucked in by up to 30 N. Light friction fit or hold-down plate while filling.
+
+## Passive shim insert (K&J B222 1/8" cubes)
+
+`utilities/shim_12cm.py designs/12cm_fdm_72mT/placements.csv --targets 100 50 --ring-od 195 --ring-id 185`
+(folder [shim_3.175mm/](shim_3.175mm)); pictures from `utilities/plot_shim_12cm.py ... --bore 185`. A stack of 10
+printed rings, one per main plate ([rings.csv](shim_3.175mm/rings.csv), heights 27.6-41.1 mm), **5 mm wall: ring OD
+195 / ID 185 mm** (fits flat on the Form 4L's 196 mm bed width), cube centres midway at r = 95 mm. 5 mm is the least
+wall that lets a 1/8" cube turn to any angle (4.49 mm diagonal + 0.25 mm resin each side), so the cube radius
+follows from the OD. **4 M2 rods** at r = 95 mm, 0/90/180/270 deg, as in 12cm_72mT
+([stack.json](shim_3.175mm/stack.json)). Same method and error model as before.
+
+Simulated as-built builds (blocks +-3% Br, +-1.5 deg, +-0.1 mm); cubes with their own +-3% / +-1.5 deg / +-0.1 mm
+errors, one installation (median / p90 over 300 installations); peak-to-peak Bx over the 120 mm DSV:
+
+| Build | Unshimmed | Target 100 ppm: cubes, as built | Target 50 ppm: cubes, as built |
+|---|---|---|---|
+| 0 | 4,388 | 38, 400 / 427 | 40, **411 / 448** |
+| 1 | 3,211 | 31, 569 / 600 | 37, **485 / 507** |
+| 2 | 5,692 | 35, 586 / 621 | 40, **503 / 540** |
+
+Use the 50 ppm target layout: 37-40 cubes per shim (buy ~100, ~$22); cubes land in rings 1-7, rings 0, 8 and 9 stay
+empty in these builds. Loads are tiny: at most 0.66 N and 2.5 N mm on a cube, < 0.2 N net on the stack, < 1.9 N
+while sliding it in; reverse field on a cube at most 70 kA/m vs >= 955 kA/m coercivity. For the real magnet, shim
+from a measured map: `--map map.csv` (x, y, z mm, Bx mT; ~500-1,000 points on the DSV surface).
+
+**The smaller ring costs ~20%.** The shim gets ~9-11x here vs 13-16x for 12cm_72mT (266-334 ppm). Checked on these
+same three builds:
+
+| Variant (same design, same builds) | Target 50 ppm, median as built |
+|---|---|
+| **ring 195 / 185, cubes at r 95 (this design)** | **411 / 485 / 503** |
+| ring 198 / 188, cubes at r 96.5 (12cm_72mT's ring; does not fit the Form 4L flat) | 346 / 411 / 368 |
+| ring 195 / 185, targets 30 / 20 ppm (more cubes) | 524 / 401 / 436 (30), 434 / 447 / 436 (20) |
+
+Each cube 1.5 mm closer to the sphere puts more short-wavelength ripple on it; more cubes do not help. The
+continuous optimum reaches 50 ppm in every build, so the limit is turning the density into whole cubes
+(walk-and-round, then SLSQP), not the ring: a better discretization would gain on both designs.
+
+Build 2 (the worst unshimmed), real cubes, one installation:
+
+![field on a cylinder in the DSV](shim_3.175mm/field_cylinder_b2.png)
+![central planes](shim_3.175mm/field_planes_b2.png)
+![shim cubes](shim_3.175mm/shim_layout_b2.png)
+
+## Assumptions and not done yet
+
+- **Walls**: 1.6 mm everywhere is the minimum plastic between the *blocks*; the tightest block-to-block gaps are
+  1.98 mm (rings of one plate) and 2.02 mm (in a ring), so pocket clearance can be at most ~0.19 mm per side there.
+  If the FDM pockets need more, the walls get thinner than 1.6 mm at those spots.
+- 3 mm between plates (25.4 mm blocks on a 28.4 mm pitch), as before.
+- The shim ring keeps the 5 mm wall (OD 195 / ID 185, SLA), cube centres midway.
+- The bed: the 319 mm plates leave 0.5 mm per side on the H2S's 320 mm axis; check the usable area (purge / clips)
+  before slicing.
+- Rod holes: the optimizer reserves none. Check clear spots through all 10 plates before the plate CAD
+  (`utilities/ring_plate_cad.py designs/12cm_fdm_72mT/placements.csv --z 156 --id 198.0 --od 319`).
+- Ideal blocks and Br = 1.30 T throughout; K&J N42SH runs ~1.29-1.32 T, so B0 may land at ~71.4-73.1 mT.

@@ -1,0 +1,83 @@
+[     4 s] designs/12cm_fdm_72mT/placements.csv: 668 blocks; block errors Br +-3.0%, angle +-1.5 deg, position +-0.1 mm (uniform)
+[     4 s] shim stack: 10 ring planes at z = -143, -105, -64, -31, -2, 27, 60, 101, 139, 167 mm; ring OD 195.0, cube centres at r 95.00, clear bore 185.0 mm; 3.175 mm cubes lying flat (Br 1300 mT, errors +-3.0% / +-1.5 deg / +-0.1 mm), at most 104 per ring, 200 in total; thinnest resin outside a cube 0.25 mm; 4 rods (hole 2.2 mm) at 0, 90, 180, 270 deg, no cube centre within 2.50 deg (4.15 mm) of a rod
+[     4 s] build 0: unshimmed 4388 ppm, B0 71.94 mT
+[     4 s] build 1: unshimmed 3211 ppm, B0 72.04 mT
+[     4 s] build 2: unshimmed 5692 ppm, B0 72.03 mT
+[   781 s] build 0: 38 cubes, all clear of the rods: True (closest centre 4.15 mm from a rod)
+build 0: continuous model ready; best reachable 12 ppm
+build 0:     target 100 ppm: continuous optimum 100 ppm with 35.3 cubes of magnet
+build 0:       best of 8 offsets: 38 cubes -> 378 ppm
+build 0: target 100: 38 cubes -> 378 ppm perfect, 400 median / 427 p90 real (one installation)
+build 0:     target 50 ppm: continuous optimum 50 ppm with 39.7 cubes of magnet
+build 0:       best of 8 offsets: 40 cubes -> 402 ppm
+build 0: target 50: 40 cubes -> 402 ppm perfect, 411 median / 448 p90 real (one installation)
+[   782 s] build 0 loads (as-built blocks + other cubes):
+[   782 s]     per cube: max force 0.642 N (ring z +60); max |Fr| 0.445, |Ft| 0.627, |Fz| 0.028 N; max torque 2.4 N mm (field 72 mT); field at the cubes 47-91 mT
+[   782 s]     worst reverse field on a cube 88 mT = 70 kA/m (N42 intrinsic coercivity >= 955 kA/m)
+[   782 s]     ring z  -105 ( 6 cubes): net F (-0.16, -0.07, -0.05) N, torque about the bore axis +0.002 N m
+[   782 s]     ring z   -64 ( 5 cubes): net F (-0.02, +0.00, +0.02) N, torque about the bore axis +0.001 N m
+[   782 s]     ring z   -31 ( 3 cubes): net F (+0.00, +0.00, -0.00) N, torque about the bore axis +0.003 N m
+[   782 s]     ring z    -2 ( 4 cubes): net F (+0.00, -0.00, -0.00) N, torque about the bore axis -0.000 N m
+[   782 s]     ring z   +27 ( 6 cubes): net F (+0.01, -0.01, +0.00) N, torque about the bore axis +0.004 N m
+[   782 s]     ring z   +60 (10 cubes): net F (+0.02, -0.02, +0.01) N, torque about the bore axis +0.001 N m
+[   782 s]     ring z  +101 ( 4 cubes): net F (+0.01, -0.04, -0.09) N, torque about the bore axis +0.001 N m
+[   782 s]     whole stack (what the bolts carry): F (-0.13, -0.13, -0.10) N, torque (-0.001, +0.016, +0.012) N m
+[   798 s]     sliding the stack in from +z: peak axial force +1.66 N at 270 mm to go (+ = pushed back out); seated -0.10 N
+[   798 s] build 1: 37 cubes, all clear of the rods: True (closest centre 4.15 mm from a rod)
+build 1: continuous model ready; best reachable 13 ppm
+build 1:     target 100 ppm: continuous optimum 100 ppm with 28.0 cubes of magnet
+build 1:       best of 8 offsets: 31 cubes -> 541 ppm
+build 1: target 100: 31 cubes -> 541 ppm perfect, 569 median / 600 p90 real (one installation)
+build 1:     target 50 ppm: continuous optimum 50 ppm with 35.6 cubes of magnet
+build 1:       best of 8 offsets: 37 cubes -> 453 ppm
+build 1: target 50: 37 cubes -> 453 ppm perfect, 485 median / 507 p90 real (one installation)
+[   799 s] build 1 loads (as-built blocks + other cubes):
+[   799 s]     per cube: max force 0.659 N (ring z -64); max |Fr| 0.439, |Ft| 0.658, |Fz| 0.019 N; max torque 2.4 N mm (field 72 mT); field at the cubes 26-100 mT
+[   799 s]     worst reverse field on a cube 72 mT = 57 kA/m (N42 intrinsic coercivity >= 955 kA/m)
+[   799 s]     ring z  -105 ( 2 cubes): net F (+0.08, +0.03, +0.02) N, torque about the bore axis -0.002 N m
+[   799 s]     ring z   -64 ( 6 cubes): net F (-0.00, +0.00, -0.00) N, torque about the bore axis -0.004 N m
+[   799 s]     ring z   -31 ( 7 cubes): net F (-0.02, -0.01, -0.00) N, torque about the bore axis -0.002 N m
+[   799 s]     ring z    -2 ( 3 cubes): net F (+0.00, +0.00, +0.00) N, torque about the bore axis -0.003 N m
+[   799 s]     ring z   +27 ( 4 cubes): net F (-0.01, -0.01, +0.00) N, torque about the bore axis +0.000 N m
+[   799 s]     ring z   +60 ( 9 cubes): net F (-0.00, +0.02, +0.06) N, torque about the bore axis -0.002 N m
+[   799 s]     ring z  +101 ( 6 cubes): net F (-0.06, -0.06, -0.05) N, torque about the bore axis -0.011 N m
+[   799 s]     whole stack (what the bolts carry): F (-0.01, -0.02, +0.02) N, torque (+0.005, -0.015, -0.024) N m
+[   814 s]     sliding the stack in from +z: peak axial force -1.83 N at 110 mm to go (+ = pushed back out); seated +0.02 N
+[   814 s] build 2: 40 cubes, all clear of the rods: True (closest centre 4.15 mm from a rod)
+build 2: continuous model ready; best reachable 11 ppm
+build 2:     target 100 ppm: continuous optimum 100 ppm with 32.5 cubes of magnet
+build 2:       best of 8 offsets: 35 cubes -> 556 ppm
+build 2: target 100: 35 cubes -> 556 ppm perfect, 586 median / 621 p90 real (one installation)
+build 2:     target 50 ppm: continuous optimum 50 ppm with 37.6 cubes of magnet
+build 2:       best of 8 offsets: 40 cubes -> 479 ppm
+build 2: target 50: 40 cubes -> 479 ppm perfect, 503 median / 540 p90 real (one installation)
+[   815 s] build 2 loads (as-built blocks + other cubes):
+[   815 s]     per cube: max force 0.649 N (ring z +60); max |Fr| 0.394, |Ft| 0.646, |Fz| 0.027 N; max torque 2.5 N mm (field 81 mT); field at the cubes 24-109 mT
+[   815 s]     worst reverse field on a cube 74 mT = 59 kA/m (N42 intrinsic coercivity >= 955 kA/m)
+[   815 s]     ring z  -105 ( 4 cubes): net F (-0.16, -0.01, +0.03) N, torque about the bore axis -0.003 N m
+[   815 s]     ring z   -64 ( 7 cubes): net F (-0.04, +0.01, -0.01) N, torque about the bore axis -0.006 N m
+[   815 s]     ring z   -31 ( 4 cubes): net F (-0.00, -0.01, -0.00) N, torque about the bore axis -0.006 N m
+[   815 s]     ring z    -2 ( 6 cubes): net F (-0.00, +0.00, +0.00) N, torque about the bore axis -0.003 N m
+[   815 s]     ring z   +27 ( 5 cubes): net F (+0.01, -0.01, +0.00) N, torque about the bore axis +0.000 N m
+[   815 s]     ring z   +60 ( 9 cubes): net F (+0.02, -0.06, -0.05) N, torque about the bore axis -0.007 N m
+[   815 s]     ring z  +101 ( 5 cubes): net F (+0.12, -0.05, +0.01) N, torque about the bore axis -0.002 N m
+[   815 s]     whole stack (what the bolts carry): F (-0.05, -0.13, -0.02) N, torque (+0.002, +0.030, -0.027) N m
+[   831 s]     sliding the stack in from +z: peak axial force +1.28 N at 110 mm to go (+ = pushed back out); seated -0.02 N
+[   831 s] rings (one per main plate, cubes at the top face):
+ ring  z_bottom  z_top  height  cube_plane_z  cubes_b0  cubes_b1  cubes_b2
+    0    -168.7 -141.2    27.5        -143.0         0         0         0
+    1    -141.2 -103.2    37.9        -105.1         6         2         4
+    2    -103.2  -62.2    41.0         -64.1         5         6         7
+    3     -62.2  -29.2    33.0         -31.1         3         7         4
+    4     -29.2    0.0    29.2          -1.9         4         3         6
+    5       0.0   29.2    29.2          27.3         6         4         5
+    6      29.2   62.2    33.0          60.3        10         9         9
+    7      62.2  103.2    41.0         101.4         4         6         5
+    8     103.2  141.2    37.9         139.3         0         0         0
+    9     141.2  168.7    27.5         166.8         0         0         0
+[   831 s] summary (median over builds):
+        continuous_ppm  continuous_cubes  cubes  unshimmed  perfect_cubes  real_median  real_p90  mass_g  cost
+target                                                                                                        
+50.0              50.0              38.0   40.0     4388.0          453.0        485.0     507.0    10.0   9.0
+100.0            100.0              32.0   35.0     4388.0          541.0        569.0     600.0     8.0   8.0
+[   831 s] -> designs/12cm_fdm_72mT/shim_3.175mm/

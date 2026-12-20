@@ -1,0 +1,81 @@
+668 blocks, 10 plates at z = -156, -126.3, -80.2, -44.2, -14.2, 14.2, 44.2, 80.2, 126.3, 156 mm; Br 1300 mT
+extra gap beyond final position (mm): 0, 1, 2, 3, 5, 10, 20, 50
+
+== order A  one end to the other
+   step                                                                              plate push N vs gap   peak push    worst block pull-out N (gap, plate z)
+   add z=-126.3 onto 1 plate(s)                   251    232    217    205    187    157    114     44     +251 (+25.6 kgf)    20.2 (gap 0, z=-156.0)
+   add z=-80.2 onto 2 plate(s)                    199    190    180    172    157    127     88     35     +199 (+20.3 kgf)    21.3 (gap 0, z=-156.0)
+   add z=-44.2 onto 3 plate(s)                    305    286    269    254    227    177    116     43     +305 (+31.1 kgf)    21.6 (gap 0, z=-156.0)
+   add z=-14.2 onto 4 plate(s)                    206    213    216    216    209    177    115     38     +216 (+22.0 kgf)    21.7 (gap 0, z=-156.0)
+   add z=+14.2 onto 5 plate(s)                    950    792    672    579    444    265    131     37     +950 (+96.9 kgf)    34.6 (gap 0, z=+14.2)
+   add z=+44.2 onto 6 plate(s)                    250    255    257    255    245    207    136     47     +257 (+26.2 kgf)    33.6 (gap 50, z=+14.2)
+   add z=+80.2 onto 7 plate(s)                    328    308    290    274    246    193    127     47     +328 (+33.4 kgf)    29.6 (gap 50, z=+14.2)
+   add z=+126.3 onto 8 plate(s)                   205    195    186    177    162    131     91     37     +205 (+20.9 kgf)    28.2 (gap 50, z=+14.2)
+   add z=+156.0 onto 9 plate(s)                   330    309    292    278    256    217    161     67     +330 (+33.7 kgf)    27.9 (gap 50, z=+14.2)
+
+== order B  each half from the midplane outward, then join
+   step                                                                              plate push N vs gap   peak push    worst block pull-out N (gap, plate z)
+   add z=+44.2 onto 1 plate(s)                    149    159    163    165    162    137     86     25     +165 (+16.8 kgf)    11.1 (gap 0, z=+44.2)
+   add z=+80.2 onto 2 plate(s)                    295    276    259    244    217    168    107     38     +295 (+30.1 kgf)    12.5 (gap 0, z=+80.2)
+   add z=+126.3 onto 3 plate(s)                   194    184    175    167    152    123     84     33     +194 (+19.8 kgf)    12.3 (gap 0, z=+14.2)
+   add z=+156.0 onto 4 plate(s)                   323    302    285    271    250    211    156     64     +323 (+32.9 kgf)    21.7 (gap 0, z=+156.0)
+   add z=-44.2 onto 1 plate(s)                    149    159    163    165    162    137     86     25     +165 (+16.8 kgf)    11.1 (gap 0, z=-44.2)
+   add z=-80.2 onto 2 plate(s)                    295    276    259    244    217    168    107     38     +295 (+30.1 kgf)    12.5 (gap 0, z=-80.2)
+   add z=-126.3 onto 3 plate(s)                   194    184    175    167    152    123     84     33     +194 (+19.8 kgf)    12.3 (gap 0, z=-14.2)
+   add z=-156.0 onto 4 plate(s)                   323    302    285    271    250    211    156     64     +323 (+32.9 kgf)    21.7 (gap 0, z=-156.0)
+   join halves (5 + 5 plates)                    1102    939    814    716    573    375    213     75    +1102 (+112.3 kgf)    27.8 (gap 0, z=+14.2)
+
+== order C  each half from its end inward, then join
+   step                                                                              plate push N vs gap   peak push    worst block pull-out N (gap, plate z)
+   add z=+126.3 onto 1 plate(s)                   251    232    217    205    187    157    114     44     +251 (+25.6 kgf)    20.2 (gap 0, z=+156.0)
+   add z=+80.2 onto 2 plate(s)                    199    190    180    172    157    127     88     35     +199 (+20.3 kgf)    21.3 (gap 0, z=+156.0)
+   add z=+44.2 onto 3 plate(s)                    305    286    269    254    227    177    116     43     +305 (+31.1 kgf)    21.6 (gap 0, z=+156.0)
+   add z=+14.2 onto 4 plate(s)                    206    213    216    216    209    177    115     38     +216 (+22.0 kgf)    21.7 (gap 0, z=+156.0)
+   add z=-126.3 onto 1 plate(s)                   251    232    217    205    187    157    114     44     +251 (+25.6 kgf)    20.2 (gap 0, z=-156.0)
+   add z=-80.2 onto 2 plate(s)                    199    190    180    172    157    127     88     35     +199 (+20.3 kgf)    21.3 (gap 0, z=-156.0)
+   add z=-44.2 onto 3 plate(s)                    305    286    269    254    227    177    116     43     +305 (+31.1 kgf)    21.6 (gap 0, z=-156.0)
+   add z=-14.2 onto 4 plate(s)                    206    213    216    216    209    177    115     38     +216 (+22.0 kgf)    21.7 (gap 0, z=-156.0)
+   join halves (5 + 5 plates)                    1102    939    814    716    573    375    213     75    +1102 (+112.3 kgf)    27.8 (gap 0, z=+14.2)
+
+worst single-block axial force anywhere in assembly: 34.6 N (3.52 kgf) -- A: add z=+14.2 onto 5 plate(s), gap 0 mm, block in plate z=+14.2
+worst single-block axial force in the finished magnet: 27.8 N  (block weight 0.30 N)
+
+signed per-block axial force, order A, built from the -z end (new plates arrive from +z), over every step and gap (N):
+  plate z  blocks | max back (-z)  blocks ever back | max fwd (+z)  blocks ever fwd | finished magnet: back / fwd, blocks back
+   -156.0     91 |         21.8                66 |         8.4               41 |  21.8 /   7.9,  50 of 91
+   -126.3     67 |          9.6                30 |        15.6               55 |   9.6 /  13.2,  30 of 67
+    -80.2     68 |          7.3                40 |         6.0               64 |   7.3 /   2.3,  42 of 68
+    -44.2     65 |          9.6                20 |        12.0               65 |   9.6 /   7.9,  20 of 65
+    -14.2     43 |         27.8                43 |        12.5               43 |  27.8 /   0.0,  43 of 43
+    +14.2     43 |         -0.0                 0 |        34.6               43 |   0.0 /  27.8,   0 of 43
+    +44.2     65 |          7.9                45 |        13.8               57 |   7.9 /   9.6,  45 of 65
+    +80.2     68 |          2.3                24 |        13.2               64 |   2.3 /   7.3,  26 of 68
+   +126.3     67 |         13.2                33 |         9.6               65 |  13.2 /   9.6,  37 of 67
+   +156.0     91 |          7.9                37 |        21.8               76 |   7.9 /  21.8,  41 of 91
+  blocks that at some point are pushed back (>0.5 N toward -z): 338 of 668; forward (>0.5 N toward +z): 573 of 668
+  (building from the +z end instead is the mirror image: swap back and fwd)
+
+== all plates on long rods, closed together by the end nuts (frictionless sliding plates)
+closed magnet span 337.4 mm; rod length = E + span + 60 mm (10 mm end plates, 20 mm washer/nut/spare thread per end)
+   E mm  rod mm | end-nut force N (kgf)  per rod (6) | gaps beyond final min/max, # touching | worst block N: toward mid / toward end
+   1000   1397 |        6 (   0.6)         1 N   |     92.8 /  129.7,  0          |    0.0 /    0.1
+    800   1197 |       11 (   1.1)         2 N   |     74.7 /  107.2,  0          |    0.0 /    0.2
+    600    997 |       21 (   2.2)         4 N   |     56.5 /   81.0,  0          |    0.1 /    0.4
+    500    897 |       30 (   3.1)         5 N   |     47.7 /   69.3,  0          |    0.2 /    0.6
+    400    797 |       45 (   4.6)         7 N   |     36.8 /   55.2,  0          |    0.4 /    0.9
+    300    697 |       69 (   7.0)        12 N   |     25.7 /   41.3,  0          |    0.8 /    1.6
+    250    647 |       87 (   8.9)        15 N   |     19.7 /   34.6,  0          |    1.1 /    2.2
+    200    597 |      112 (  11.4)        19 N   |     14.3 /   27.3,  0          |    1.8 /    3.2
+    150    547 |      145 (  14.7)        24 N   |      9.3 /   19.9,  0          |    2.6 /    4.5
+    100    497 |      191 (  19.5)        32 N   |      4.2 /   16.7,  0          |    4.3 /    7.4
+     70    467 |      228 (  23.2)        38 N   |      1.5 /   14.7,  0          |    5.9 /   10.5
+     50    447 |      259 (  26.4)        43 N   |      0.0 /   13.7,  2          |    7.6 /   13.8
+     30    427 |      293 (  29.9)        49 N   |      0.0 /   13.3,  2          |    9.9 /   17.9
+     20    417 |      325 (  33.2)        54 N   |      0.0 /   12.2,  6          |   13.2 /   21.7
+     10    407 |      396 (  40.3)        66 N   |      0.0 /    9.4,  6          |   13.3 /   21.8
+      5    402 |      573 (  58.4)        96 N   |      0.0 /    5.0,  8          |   13.2 /   21.8
+      2    399 |      814 (  83.0)       136 N   |      0.0 /    2.0,  8          |   13.2 /   21.8
+      0    397 |     1102 ( 112.3)       184 N   |      0.0 /    0.0,  9          |   13.2 /   27.8
+  end force <=  20 N ( 2.0 kgf) from E = 800 mm: rod >= 1197 mm
+  end force <=  50 N ( 5.1 kgf) from E = 400 mm: rod >= 797 mm
+  end force <= 100 N (10.2 kgf) from E = 250 mm: rod >= 647 mm

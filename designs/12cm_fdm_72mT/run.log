@@ -1,0 +1,45 @@
+[    0.0 s] r 109.6-148.9 mm, z <= 159.8 mm, B0 >= 72.0 mT, 56.0 ppm; tolerances Br +-3.0%, angle +-1.5 deg, position +-0.1 mm
+[   53.7 s] tables: 17 radii x 74 z, 300 MILP points; as-built rms per block 0.79-21.39 uT
+[  354.0 s] stage 0: best 71.84 mT after 300 s, resuming for 600 s
+[ 1360.0 s] stage 0 max B0: 72.43 mT, bound 72.50 mT (1006 s), 716 magnets
+[ 2993.9 s] stage 1 fewest magnets: 668, bound 668 (status 2, gap 0.00%, 1634 s); 668 magnets, B0 72.01 mT, as-built rms 1007 ppm, length 337.8 mm
+[ 3177.3 s] stage 2 as-built variance: 11.49, bound 11.46 (status 2, gap 0.28%, 183 s); 668 magnets, B0 72.01 mT, as-built rms 1007 ppm, length 337.8 mm
+[ 3618.4 s] stage 3 length: 156.2, bound 156.2 (status 2, gap 0.00%, 441 s); 668 magnets, B0 72.01 mT, as-built rms 1007 ppm, length 337.8 mm
+[ 3628.5 s] MILP design: 668 magnets, exact 72.01 mT / 56.4 ppm
+  z = +- 14.20: 43 @ r 136.6
+  z = +- 44.20: 20 @ r 129.3, 45 @ r 148.9
+  z = +- 80.20: 22 @ r 121.9, 46 @ r 148.9
+  z = +-126.20: 22 @ r 126.8, 45 @ r 146.5
+  z = +-156.20: 35 @ r 109.6, 36 @ r 129.3, 20 @ r 148.9
+[  21.3 s]   iter 0: 72.027 mT, 56.26 ppm (20k), geometry -0.0001 (Positive directional derivative for linesearch)
+[  41.3 s]   iter 1: 72.034 mT, 56.24 ppm (20k), geometry -0.0001 (Positive directional derivative for linesearch)
+[  61.0 s]   iter 2: 72.034 mT, 56.24 ppm (20k), geometry -0.0001 (Positive directional derivative for linesearch)
+[ 3699.0 s] polished: 72.03 mT / 56.2 ppm
+  z = +- 14.20: 43 @ r 136.6
+  z = +- 44.21: 20 @ r 129.3, 45 @ r 148.9
+  z = +- 80.19: 22 @ r 121.9, 46 @ r 148.9
+  z = +-126.19: 22 @ r 126.8, 45 @ r 146.4
+  z = +-156.18: 35 @ r 109.6, 36 @ r 129.3, 20 @ r 148.9
+[ 3703.9 s] done: B0 72.03 mT, 56.2 ppm, 668 magnets, as-built rms 1007.1 ppm, length 337.8 mm
+  z = +- 14.20: 43 @ r 136.6
+  z = +- 44.21: 20 @ r 129.3, 45 @ r 148.9
+  z = +- 80.19: 22 @ r 121.9, 46 @ r 148.9
+  z = +-126.19: 22 @ r 126.8, 45 @ r 146.4
+  z = +-156.18: 35 @ r 109.6, 36 @ r 129.3, 20 @ r 148.9
+
+# sequential-LP polish: python utilities/polish_slp_12cm.py results/12cm_fdm/L345_p56_m0.5_g2.455.json results/12cm_fdm/L345_p56_m0.5_g2.455_placements.csv --iters 40
+[   9.8 s] start 668 magnets 72.0339 mT 56.240 ppm, 5000 pts, geometry -0.00005
+[  31.2 s] iter 0: step 0.0500 accepted: 72.0000 mT 55.814 ppm (LP predicted 55.749 on quarter), geo -0.00000
+[  53.3 s] iter 1: step 0.0750 accepted: 72.0000 mT 55.765 ppm (LP predicted 55.701 on quarter), geo -0.00000
+[ 122.2 s] iter 4: step 0.0281 accepted: 72.0000 mT 55.739 ppm (LP predicted 55.699 on quarter), geo -0.00000
+[ 171.7 s] iter 6: step 0.0211 accepted: 72.0000 mT 55.732 ppm (LP predicted 55.697 on quarter), geo -0.00000
+[ 222.1 s] iter 8: step 0.0158 accepted: 72.0000 mT 55.727 ppm (LP predicted 55.696 on quarter), geo -0.00000
+[ 273.8 s] iter 10: step 0.0119 accepted: 72.0000 mT 55.725 ppm (LP predicted 55.695 on quarter), geo -0.00000
+[ 326.2 s] iter 12: step 0.0089 accepted: 72.0000 mT 55.723 ppm (LP predicted 55.695 on quarter), geo -0.00000
+[ 378.2 s] iter 14: step 0.0067 accepted: 72.0000 mT 55.722 ppm (LP predicted 55.694 on quarter), geo -0.00000
+[ 575.1 s] final 668 72.0000 mT 55.722 ppm len 337.40
+  z = +- 14.20: 43 @ r 136.7
+  z = +- 44.16: 20 @ r 129.4, 45 @ r 148.9
+  z = +- 80.16: 22 @ r 121.9, 46 @ r 148.9
+  z = +-126.32: 22 @ r 127.0, 45 @ r 146.7
+  z = +-156.00: 35 @ r 109.6, 36 @ r 129.2, 20 @ r 148.9

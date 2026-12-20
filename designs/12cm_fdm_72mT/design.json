@@ -1,0 +1,141 @@
+{
+ "B0_mT": 72.0,
+ "B_center_mT": 72.0,
+ "ppm_120mm_sphere": 55.72,
+ "magnets": 668,
+ "tolerances": {
+  "br": 0.03,
+  "angle_deg": 1.5,
+  "pos_mm": 0.1
+ },
+ "magnet_mass_kg": 20.5,
+ "magnet_length_mm": 337.4,
+ "bore_id_mm": 198.0,
+ "od_mm": 319.0,
+ "br_mT": 1300,
+ "milp_linear_mT": 72.01,
+ "milp_stages": {
+  "count": {
+   "value": 668.0,
+   "bound": 668.0
+  },
+  "var": {
+   "value": 11.489911883436159,
+   "bound": 11.457361815466346
+  },
+  "length": {
+   "value": 156.2,
+   "bound": 156.2
+  }
+ },
+ "args": {
+  "out": "results/12cm_fdm/L345_p56_m0.5_g2.455.xlsx",
+  "b0": 72.0,
+  "b0_max": 72.5,
+  "sphere_d": 120,
+  "ppm": 56.0,
+  "margin": 0.5,
+  "bore": 198.0,
+  "max_od": 319.0,
+  "max_length": 345.0,
+  "a": 12.7,
+  "h": 25.4,
+  "br": 1300,
+  "bore_wall": 1.6,
+  "od_wall": 1.6,
+  "slice_wall": 3,
+  "layer_wall": 1.6,
+  "ring_wall": 1.6,
+  "dr_grid": 2.455,
+  "dz": 2,
+  "sensors": 1200,
+  "var_sensors": 1000,
+  "ripple": 5e-07,
+  "br_tol": 0.03,
+  "ang_tol": 1.5,
+  "pos_tol": 0.1,
+  "slack_count": 0.0,
+  "slack_var": 0.02,
+  "fix_count": null,
+  "t_start": 300.0,
+  "resume_chunks": 6,
+  "resume_chunk": 600,
+  "t_count": 7200.0,
+  "t_var": 5400.0,
+  "t_len": 1800.0,
+  "polish": 300,
+  "jobs": 6,
+  "threads": 6,
+  "verbose": false
+ },
+ "slices": [
+  {
+   "z": 14.2,
+   "rings": [
+    {
+     "n": 43,
+     "r": 136.6941
+    }
+   ]
+  },
+  {
+   "z": 44.1625,
+   "rings": [
+    {
+     "n": 20,
+     "r": 129.3592
+    },
+    {
+     "n": 45,
+     "r": 148.9197
+    }
+   ]
+  },
+  {
+   "z": 80.1561,
+   "rings": [
+    {
+     "n": 22,
+     "r": 121.8814
+    },
+    {
+     "n": 46,
+     "r": 148.9197
+    }
+   ]
+  },
+  {
+   "z": 126.3188,
+   "rings": [
+    {
+     "n": 22,
+     "r": 127.0329
+    },
+    {
+     "n": 45,
+     "r": 146.6719
+    }
+   ]
+  },
+  {
+   "z": 156.0001,
+   "rings": [
+    {
+     "n": 35,
+     "r": 109.5803
+    },
+    {
+     "n": 36,
+     "r": 129.1972
+    },
+    {
+     "n": 20,
+     "r": 148.9197
+    }
+   ]
+  }
+ ],
+ "asbuilt_rms_ppm_milp_model": 1007.1,
+ "polished_with": "utilities/polish_slp_12cm.py --iters 40 (from the MILP design: 72.03 mT / 56.24 ppm)",
+ "note": "radii and z to 0.1 um here for the record; placements.csv is the authoritative layout"
+}

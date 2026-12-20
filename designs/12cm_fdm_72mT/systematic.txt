@@ -1,0 +1,42 @@
+ideal: 72.000 mT, 55.7 ppm (668 blocks)
+
+Uniform scale of every plate (x, y; z positions kept), e.g. FDM shrinkage not compensated:
+  -0.5% (-0.70 mm at r 140): 72.765 mT (+1.06%),   244.5 ppm
+  -0.3% (-0.42 mm at r 140): 72.458 mT (+0.64%),   158.6 ppm
+  -0.2% (-0.28 mm at r 140): 72.305 mT (+0.42%),   116.9 ppm
+  -0.1% (-0.14 mm at r 140): 72.152 mT (+0.21%),    76.1 ppm
+  +0.1% (+0.14 mm at r 140): 71.848 mT (-0.21%),    71.2 ppm
+  +0.2% (+0.28 mm at r 140): 71.697 mT (-0.42%),   101.4 ppm
+  +0.3% (+0.42 mm at r 140): 71.546 mT (-0.63%),   139.3 ppm
+  +0.5% (+0.70 mm at r 140): 71.246 mT (-1.05%),   216.0 ppm
+
+Every ring radius off by the same amount:
+  -0.20 mm: 72.219 mT,   155.9 ppm
+  -0.10 mm: 72.109 mT,    95.3 ppm
+  -0.05 mm: 72.055 mT,    65.6 ppm
+  +0.05 mm: 71.945 mT,    66.6 ppm
+  +0.10 mm: 71.891 mT,    83.3 ppm
+  +0.20 mm: 71.782 mT,   138.1 ppm
+
+One ring (both mirrored plates) radius +0.1 mm / -0.1 mm:
+  z  +14.20, 43 @ r 136.69:   794.8 /   737.0 ppm
+  z  +44.16, 20 @ r 129.36:   151.0 /   167.8 ppm
+  z  +44.16, 45 @ r 148.92:   141.7 /   111.8 ppm
+  z  +80.16, 22 @ r 121.88:   288.6 /   323.6 ppm
+  z  +80.16, 46 @ r 148.92:   209.7 /   231.2 ppm
+  z +126.32, 22 @ r 127.03:   113.5 /   128.6 ppm
+  z +126.32, 45 @ r 146.67:   141.6 /   162.9 ppm
+  z +156.00, 35 @ r 109.58:    85.4 /    94.8 ppm
+  z +156.00, 36 @ r 129.20:    82.8 /    93.2 ppm
+  z +156.00, 20 @ r 148.92:    65.1 /    62.5 ppm
+
+Plate stack z positions scaled (stack of plates printed long/short), and one plate pair +-0.1 mm:
+  stack -0.3%: 72.193 mT,   141.2 ppm
+  stack -0.1%: 72.064 mT,    71.7 ppm
+  stack +0.1%: 71.936 mT,    75.6 ppm
+  stack +0.3%: 71.808 mT,   156.7 ppm
+  plates +-14.20 moved outward/inward 0.1 mm:   429.1 /   386.8 ppm
+  plates +-44.16 moved outward/inward 0.1 mm:   712.5 /   651.1 ppm
+  plates +-80.16 moved outward/inward 0.1 mm:   270.8 /   238.2 ppm
+  plates +-126.32 moved outward/inward 0.1 mm:   139.9 /   142.1 ppm
+  plates +-156.00 moved outward/inward 0.1 mm:   212.2 /   240.3 ppm

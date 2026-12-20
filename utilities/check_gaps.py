@@ -1,7 +1,7 @@
 """Exact minimum gap between every pair of blocks in a design ledger (rotated 12.7 x 12.7 squares in the ring
 plane, 25.4 mm along z). Prints the smallest gap within a ring, between rings of one slice, and between slices.
 
-    python utilities/check_gaps.py results/12cm/final/<design>.xlsx
+    python utilities/check_gaps.py results/12cm/final/<design>.xlsx   (or a placements.csv)
 """
 import sys
 import numpy as np
@@ -40,7 +40,7 @@ def poly_dist(P, Q):
                min(seg_dist(q, P[i], P[(i + 1) % 4]) for q in Q for i in range(4)))
 
 
-df = pd.read_excel(sys.argv[1])
+df = pd.read_csv(sys.argv[1]) if sys.argv[1].endswith('.csv') else pd.read_excel(sys.argv[1])
 xyz = df[['x', 'y', 'z']].values; rot = df['rot_z_deg'].values
 r = np.hypot(xyz[:, 0], xyz[:, 1])
 sq = [square(x, y, d) for (x, y, _), d in zip(xyz, rot)]

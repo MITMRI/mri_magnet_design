@@ -1,0 +1,5 @@
+668 blocks; outer edge r 157.90 mm, inner edge r 100.60 mm, z span 337.4 mm
+  min gap rings in one slice: 1.98 mm
+  min gap between slices: 3.00 mm
+  min gap same ring: 2.02 mm
+no overlaps
