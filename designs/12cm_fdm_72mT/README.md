@@ -168,6 +168,7 @@ another.
 ## Passive shim: one pass, 74 cubes (build target)
 
 One map, one set of rings, at most 75 cubes, as-built p90 <= 350 ppm on every build tried.
+**Step-by-step: [SHIM_DESIGN.md](SHIM_DESIGN.md)** (map format, running the tool, picking the cap, reading the layout).
 [`utilities/shim_one_pass_12cm.py`](../../utilities/shim_one_pass_12cm.py), folder [shim_one_pass/](shim_one_pass):
 
 ```
