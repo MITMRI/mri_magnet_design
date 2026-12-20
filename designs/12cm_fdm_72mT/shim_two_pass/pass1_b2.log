@@ -1,0 +1,6 @@
+[    17 s] pass 1 b2: 8000 check points; field 5696 ppm, B0 72.030 mT
+[   324 s] pass 1 b2: continuous optimum: best reachable 8 ppm; 200 ppm needs 27.4 cubes of magnet; rounded: 29 cubes -> 1750 ppm
+[   325 s] pass 1 b2: seed on the grid: 29 cubes, 1747 ppm
+[  1226 s] pass 1 b2: search (1301 kicks): 38 cubes, 445 ppm on the grid points, 451 on the check points
+[  1277 s] pass 1 b2: refined: 321.9 ppm on the check points
+[  1354 s] pass 1 b2: RESULT 38 new 3.175 mm cubes (+ 0 installed): perfect 322 ppm, as built 387 median / 415 p90 (300 installations)

@@ -14,12 +14,12 @@ as-built homogeneity** (block errors +-1.5 deg, +-3% Br, +-0.1 mm), then the **s
 | B0 | **72.00 mT** (Br = 1.30 T; scales linearly with Br) | 72.18 mT |
 | Homogeneity (ideal magnets) | **55.7 ppm** p-p of Bx, 120 mm sphere (20,000 points) | 48.1 ppm |
 | As built, unshimmed (2,000 builds) | **4,397 ppm median, 5,856 p90** | 4,123 / 5,641 |
-| As built, shimmed | **72-76 ppm median** (worst p90 86), 3 builds, 312-344 K&J B111 1/16" cubes | 266-334 (1/8" cubes, sparser check) |
+| As built, shimmed | **245-274 ppm median** (worst p90 279), 6 builds, **two passes: 38 K&J B222 1/8" + 43-121 B111 1/16" cubes** (81-159 in all, median 97); best homogeneity: 72-76 ppm with 312-344 1/16" cubes alone | 266-334 (1/8" cubes, sparser check) |
 | Main magnets | **668** x K&J **BX088SH** (N42SH, 25.4 x 12.7 x 12.7 mm, magnetized through a 1/2" face) | 702 |
 | Magnet mass | **20.5 kg** | 21.6 kg |
 | Magnet cost | ~**$7,470** (668 x ~$11.18, K&J 500-999 price, Nov 2026) | ~$7,850 |
 | Holder ID / OD (plastic) | **198.0 / 319.0 mm** (1.6 mm walls) | 201.1 / 325.0 mm |
-| Shim insert | rings **OD 195 / ID 189.5 mm**, cube centres r 96.1 mm, 189.5 mm clear bore | 198 / 188, r 96.5 |
+| Shim insert | rings **OD 195 / ID 185 mm**, cube centres r 95 mm, 185 mm clear bore (1/16"-only option: 195 / 189.5, r 96.1) | 198 / 188, r 96.5 |
 | Magnet length | **337.4 mm** | 333.8 mm |
 | Plates | **10** (z = +-14.2, +-44.2, +-80.2, +-126.3, +-156.0 mm; no plate at z = 0) | 9 |
 | Min gaps | 2.02 mm in a ring, 1.98 mm between rings of a plate, 3.00 mm between plates ([gap_check.txt](gap_check.txt)) | 2.41 / 2.08 / 4.60 |
@@ -165,7 +165,66 @@ another.
 - Filling a plate: a seated block is pulled toward the open face by up to 13.6 N while a neighbour is half inserted;
   the inserted block is sucked in by up to 30 N. Light friction fit or hold-down plate while filling.
 
-## Passive shim insert (K&J B111 1/16" cubes)
+## Passive shim: two passes, ~100 cubes (build target)
+
+The fewest cubes that reach < 300 ppm as built. [`utilities/shim_two_pass_12cm.py`](../../utilities/shim_two_pass_12cm.py),
+folder [shim_two_pass/](shim_two_pass):
+
+1. **Pass 1:** 38 K&J B222 1/8" cubes, designed from a map of the bare magnet, take out the bulk (4,400 -> ~350 ppm).
+2. Install them and **map again**: the map now holds pass 1's cubes with their real errors.
+3. **Pass 2:** K&J B111 1/16" cubes, designed from that map, trim the rest.
+
+```
+utilities/shim_two_pass_12cm.py designs/12cm_fdm_72mT/placements.csv --pass 1 --map map0.csv --out shim
+utilities/shim_two_pass_12cm.py designs/12cm_fdm_72mT/placements.csv --pass 2 --map map1.csv --installed shim/pass1_map.csv --out shim
+```
+
+(simulated here with `--build N [--build-seed 2]` instead of `--map`; pass 1 `--search-time 900`, pass 2 `--target 200
+--search-time 300`). Each pass: the least continuous magnet that reaches the target, rounded to whole cubes, a local
+search on exact cube fields, sequential-LP refinement (positions and magnetization angles), then each new cube's own
+errors (+-3% Br, +-1.5 deg, +-0.1 mm, 300 installations). Peak-to-peak Bx over the 120 mm DSV, 8,000 points:
+
+| Build | Unshimmed | Pass 1: 38 x 1/8", perfect / as built | Pass 2 1/16" cubes | **Cubes in all** | Final, perfect | **Final as built, median / p90** |
+|---|---|---|---|---|---|---|
+| 0 | 4,396 | 346 / 405 | 66 | **104** | 241 | **253 / 257** |
+| 1 | 3,214 | 306 / 364 | 44 | **82** | 238 | **246 / 248** |
+| 2 | 5,697 | 322 / 387 | 57 | **95** | 235 | **245 / 250** |
+| 0, seed 2 | 5,947 | 406 / 476 | 60 | **98** | 231 | **245 / 251** |
+| 1, seed 2 | 5,140 | 467 / 538 | 121 | **159** | 247 | **260 / 265** |
+| 2, seed 2 | 6,292 | 357 / 427 | 43 | **81** | 263 | **274 / 279** |
+
+Builds 0-2 are the same as-built builds as every other shim result here; the seed-2 builds are fresh draws, all from
+the bad tail (5,100-6,300 ppm against a 4,397 median). Pass 2 was designed on one installation of pass 1 (421, 353, 373,
+476, 525 and 403 ppm), so pass 1's cube errors are corrected and only the 1/16" cubes' errors remain (~10 ppm).
+
+- **The count is set by pass 1.** Build 1 seed 2's pass 1 left 525 ppm and pass 2 needed 121 cubes; the others needed
+  43-66. Pass 1 is cheap (~25 min): run it with a few `--search-seed` values and install the best.
+- **Fewer cubes cost ppm.** On build 0 (prototype runs): 38 + 21 = 59 cubes reach 302 ppm, 38 + 58 = 96 reach 238;
+  with 30 big cubes, 30 + 77 reach 290 and 30 + 109 reach 242; with 22, pass 2 needs ~125 for 250 ppm. More than ~38 big
+  cubes did not help (46 left 314 ppm, worse than 38's 296).
+- **Rings:** the 195 / 185 rings (5 mm wall, SLA, Form 4L), both sizes centred at r 95 mm in pockets at each ring's +z
+  face, >= 1.0 mm of resin between cubes and >= 0.8 mm to the M2 rod holes at any rotation (checked on all six layouts).
+  Print pass 1's rings with 1/8" pockets; after the second map, reprint them with both pocket sizes and move the 1/8"
+  cubes across in their places.
+- **Loads:** the same as the 1/8" layouts in [shim_3.175mm/](shim_3.175mm) (same ring and radius): at most 0.66 N and
+  2.4 N mm on a 1/8" cube, < 0.1 N on a 1/16" cube, a reverse field of at most 70 kA/m against >= 955 kA/m coercivity,
+  < 2 N to slide the stack in.
+- **Parts:** 38 B222 + 43-121 B111, ~$15-25. Buy ~50 B222 and ~200 B111.
+- **The maps** have to be good to ~20 ppm (1.5 uT at 72 mT) on 1,000-2,000 points of the DSV surface; map noise is not
+  simulated. Probe temperature drift alone can exceed that: re-measure a reference point during the map.
+
+Build 2: field after each pass (real cubes, one installation) and the cubes ring by ring at true size:
+
+![field after each pass](shim_two_pass/field_b2.png)
+![two-pass layout](shim_two_pass/layout_b2.png)
+
+Also tried for few cubes (build 0 unless noted, as built): **1/8" + 1/16" in one pass**, at most 75 cubes: 290 / 336 / 321
+ppm on builds 0-2, and 313-336 with 100-125 (the single pass also keeps every 1/8" cube's error, ~60 ppm);
+**1/4" cubes on a ring outside the 319 mm holder (r 166)**: 75 cubes reach 385 ppm. Out there a cube is ~3x farther
+from the sphere, so even the continuous optimum needs 46-55 1/4" cubes for 300 ppm (394-476 1/8" cubes), and each 1/4"
+cube is still a ~600 ppm step.
+
+## Passive shim insert, best homogeneity (K&J B111 1/16" cubes)
 
 `utilities/shim_12cm.py designs/12cm_fdm_72mT/placements.csv --cube 1.5875 --ring-od 195 --ring-id 189.5 --targets 50
 --max-cubes 600 --mass 0.03 --price 0.108` (folder [shim_1.5875mm/](shim_1.5875mm); optimized on 1,000 points of the
@@ -230,8 +289,9 @@ The refinement step also fits its optimization points: a 1/8" layout tuned on 50
   1.98 mm (rings of one plate) and 2.02 mm (in a ring), so pocket clearance can be at most ~0.19 mm per side there.
   If the FDM pockets need more, the walls get thinner than 1.6 mm at those spots.
 - 3 mm between plates (25.4 mm blocks on a 28.4 mm pitch), as before.
-- The shim rings (SLA, Form 4L) have a 2.75 mm wall (OD 195 / ID 189.5) with 1/16" cubes midway: 0.25 mm of resin
-  outside a cube at 45 deg and 1.0 mm between cubes. Check that the pocket size and these thin skins print cleanly.
+- The two-pass shim rings (SLA, Form 4L) have a 5 mm wall (OD 195 / ID 185) with both cube sizes at r 95: 0.25 mm of
+  resin outside a 1/8" cube at 45 deg, 1.0 mm between cubes. The 1/16"-only option's rings have a 2.75 mm wall
+  (195 / 189.5), with the same 0.25 mm skin. Check that the pocket sizes and these thin skins print cleanly.
 - The bed: the 319 mm plates leave 0.5 mm per side on the H2S's 320 mm axis; check the usable area (purge / clips)
   before slicing.
 - Rod holes: the optimizer reserves none. Check clear spots through all 10 plates before the plate CAD
