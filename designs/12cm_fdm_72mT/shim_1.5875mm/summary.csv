@@ -1,0 +1,4 @@
+build,target,continuous_ppm,continuous_cubes,cubes,unshimmed,perfect_cubes,real_median,real_p90,mass_g,cost
+0,50.0,50.0,341.8,344,4396.1,53.5,72.0,80.0,10.3,37.2
+1,50.0,50.0,312.1,312,3213.5,54.8,72.7,80.2,9.4,33.7
+2,50.0,50.0,319.4,322,5696.5,57.2,76.1,85.9,9.7,34.8

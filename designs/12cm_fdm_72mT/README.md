@@ -14,20 +14,19 @@ as-built homogeneity** (block errors +-1.5 deg, +-3% Br, +-0.1 mm), then the **s
 | B0 | **72.00 mT** (Br = 1.30 T; scales linearly with Br) | 72.18 mT |
 | Homogeneity (ideal magnets) | **55.7 ppm** p-p of Bx, 120 mm sphere (20,000 points) | 48.1 ppm |
 | As built, unshimmed (2,000 builds) | **4,397 ppm median, 5,856 p90** | 4,123 / 5,641 |
-| As built, shimmed | **411-503 ppm median** (worst p90 540), 3 builds, 37-40 shim cubes | 266-334 (worst p90 368) |
+| As built, shimmed | **72-76 ppm median** (worst p90 86), 3 builds, 312-344 K&J B111 1/16" cubes | 266-334 (1/8" cubes, sparser check) |
 | Main magnets | **668** x K&J **BX088SH** (N42SH, 25.4 x 12.7 x 12.7 mm, magnetized through a 1/2" face) | 702 |
 | Magnet mass | **20.5 kg** | 21.6 kg |
 | Magnet cost | ~**$7,470** (668 x ~$11.18, K&J 500-999 price, Nov 2026) | ~$7,850 |
 | Holder ID / OD (plastic) | **198.0 / 319.0 mm** (1.6 mm walls) | 201.1 / 325.0 mm |
-| Shim insert | rings **OD 195 / ID 185 mm**, cube centres r 95 mm, 185 mm clear bore | 198 / 188, r 96.5 |
+| Shim insert | rings **OD 195 / ID 189.5 mm**, cube centres r 96.1 mm, 189.5 mm clear bore | 198 / 188, r 96.5 |
 | Magnet length | **337.4 mm** | 333.8 mm |
 | Plates | **10** (z = +-14.2, +-44.2, +-80.2, +-126.3, +-156.0 mm; no plate at z = 0) | 9 |
 | Min gaps | 2.02 mm in a ring, 1.98 mm between rings of a plate, 3.00 mm between plates ([gap_check.txt](gap_check.txt)) | 2.41 / 2.08 / 4.60 |
 | Halves push apart with | **1,102 N** (112 kgf) | 529 N |
 
 34 fewer magnets than 12cm_72mT; the price is 7.6 ppm of ideal homogeneity, 4-7% worse as-built spread before
-shimming, ~1.5x the shimmed ppm (about 20% of that from the smaller shim ring, checked below), 3.6 mm more length,
-one more plate and twice the force between the halves.
+shimming, 3.6 mm more length, one more plate and twice the force between the halves.
 
 ## Layout (rings: n blocks @ radius of block centres, mm)
 
@@ -166,48 +165,64 @@ another.
 - Filling a plate: a seated block is pulled toward the open face by up to 13.6 N while a neighbour is half inserted;
   the inserted block is sucked in by up to 30 N. Light friction fit or hold-down plate while filling.
 
-## Passive shim insert (K&J B222 1/8" cubes)
+## Passive shim insert (K&J B111 1/16" cubes)
 
-`utilities/shim_12cm.py designs/12cm_fdm_72mT/placements.csv --targets 100 50 --ring-od 195 --ring-id 185`
-(folder [shim_3.175mm/](shim_3.175mm)); pictures from `utilities/plot_shim_12cm.py ... --bore 185`. A stack of 10
-printed rings, one per main plate ([rings.csv](shim_3.175mm/rings.csv), heights 27.6-41.1 mm), **5 mm wall: ring OD
-195 / ID 185 mm** (fits flat on the Form 4L's 196 mm bed width), cube centres midway at r = 95 mm. 5 mm is the least
-wall that lets a 1/8" cube turn to any angle (4.49 mm diagonal + 0.25 mm resin each side), so the cube radius
-follows from the OD. **4 M2 rods** at r = 95 mm, 0/90/180/270 deg, as in 12cm_72mT
-([stack.json](shim_3.175mm/stack.json)). Same method and error model as before.
+`utilities/shim_12cm.py designs/12cm_fdm_72mT/placements.csv --cube 1.5875 --ring-od 195 --ring-id 189.5 --targets 50
+--max-cubes 600 --mass 0.03 --price 0.108` (folder [shim_1.5875mm/](shim_1.5875mm); optimized on 1,000 points of the
+DSV surface, checked on 8,000); pictures from `utilities/plot_shim_12cm.py ... --cube 1.5875 --bore 189.5`. A stack of
+10 printed rings, one per main plate ([rings.csv](shim_1.5875mm/rings.csv), heights 27.6-41.1 mm), **ring OD 195 /
+ID 189.5 mm** (2.75 mm wall; fits flat on the Form 4L's 196 mm bed width), cube centres midway at r = 96.1 mm with
+0.25 mm of resin at the ID/OD when a cube sits at 45 deg, 189.5 mm clear bore. Cube centres at least 3.24 mm apart
+(1.0 mm of resin between cubes at any rotation), up to 180 per ring. **4 M2 rods** at r = 96.1 mm, 0/90/180/270 deg
+([stack.json](shim_1.5875mm/stack.json)). Cubes lie flat in pockets at each ring's +z face, any angle around the ring
+and any magnetization angle in the ring plane; rings are reprinted for each shim solution.
 
 Simulated as-built builds (blocks +-3% Br, +-1.5 deg, +-0.1 mm); cubes with their own +-3% / +-1.5 deg / +-0.1 mm
-errors, one installation (median / p90 over 300 installations); peak-to-peak Bx over the 120 mm DSV:
+errors, one installation (median / p90 over 300 installations); peak-to-peak Bx over the 120 mm DSV (8,000 points):
 
-| Build | Unshimmed | Target 100 ppm: cubes, as built | Target 50 ppm: cubes, as built |
-|---|---|---|---|
-| 0 | 4,388 | 38, 400 / 427 | 40, **411 / 448** |
-| 1 | 3,211 | 31, 569 / 600 | 37, **485 / 507** |
-| 2 | 5,692 | 35, 586 / 621 | 40, **503 / 540** |
+| Build | Unshimmed | Cubes | Perfect cubes | **As built** |
+|---|---|---|---|---|
+| 0 | 4,396 | 344 | 53.5 | **72.0 / 80.0** |
+| 1 | 3,214 | 312 | 54.8 | **72.7 / 80.2** |
+| 2 | 5,697 | 322 | 57.2 | **76.1 / 85.9** |
 
-Use the 50 ppm target layout: 37-40 cubes per shim (buy ~100, ~$22); cubes land in rings 1-7, rings 0, 8 and 9 stay
-empty in these builds. Loads are tiny: at most 0.66 N and 2.5 N mm on a cube, < 0.2 N net on the stack, < 1.9 N
-while sliding it in; reverse field on a cube at most 70 kA/m vs >= 955 kA/m coercivity. For the real magnet, shim
-from a measured map: `--map map.csv` (x, y, z mm, Bx mT; ~500-1,000 points on the DSV surface).
-
-**The smaller ring costs ~20%.** The shim gets ~9-11x here vs 13-16x for 12cm_72mT (266-334 ppm). Checked on these
-same three builds:
-
-| Variant (same design, same builds) | Target 50 ppm, median as built |
-|---|---|
-| **ring 195 / 185, cubes at r 95 (this design)** | **411 / 485 / 503** |
-| ring 198 / 188, cubes at r 96.5 (12cm_72mT's ring; does not fit the Form 4L flat) | 346 / 411 / 368 |
-| ring 195 / 185, targets 30 / 20 ppm (more cubes) | 524 / 401 / 436 (30), 434 / 447 / 436 (20) |
-
-Each cube 1.5 mm closer to the sphere puts more short-wavelength ripple on it; more cubes do not help. The
-continuous optimum reaches 50 ppm in every build, so the limit is turning the density into whole cubes
-(walk-and-round, then SLSQP), not the ring: a better discretization would gain on both designs.
+312-344 cubes per shim (~10 g): buy ~500 (B111 comes in 10-packs, listed at $1.08 per pack in Dec 2026, so ~$54).
+Cubes land in rings 1-7 (up to 89 in one ring); rings 0, 8 and 9 stay empty in these builds. Loads are tiny: at most
+0.096 N and 0.5 N mm on a cube, < 0.3 N net on the stack, < 3.1 N while sliding it in; reverse field on a cube at
+most 77 kA/m vs >= 955 kA/m coercivity. Each pocket fixes its cube's magnetization angle, but a cube fits a square
+pocket 4 ways up and 4 ways around: check every cube's N face against the layout (a marked reference magnet or
+compass, non-magnetic tweezers). For the real magnet, shim from a measured map: `--map map.csv` (x, y, z mm, Bx mT;
+~500-1,000 points on the DSV surface).
 
 Build 2 (the worst unshimmed), real cubes, one installation:
 
-![field on a cylinder in the DSV](shim_3.175mm/field_cylinder_b2.png)
-![central planes](shim_3.175mm/field_planes_b2.png)
-![shim cubes](shim_3.175mm/shim_layout_b2.png)
+![field on a cylinder in the DSV](shim_1.5875mm/field_cylinder_b2.png)
+![central planes](shim_1.5875mm/field_planes_b2.png)
+![shim cubes](shim_1.5875mm/shim_layout_b2.png)
+
+### Why 1/16" cubes (what was tried)
+
+Same three builds, median as built (b0 / b1 / b2):
+
+| Shim | Checked on | Result |
+|---|---|---|
+| 1/8" B222, ring 195 / 185 (5 mm wall, cubes at r 95), pipeline optimizing on 500 points ([shim_3.175mm/](shim_3.175mm)) | 2,000 pts | 411 / 485 / 503 |
+| the same layouts, perfect cubes | 8,000 pts | 381 / 464 / 481 |
+| 1/8", 12cm_72mT's ring 198 / 188 (r 96.5; does not fit the Form 4L flat) | 2,000 pts | 346 / 411 / 368 |
+| 1/8", greedy whole-cube local search + refinement on dense points, 10 rings | 8,000 pts | 357 / 423 / 502 |
+| 1/8", the same with 20 thinner rings (two cube planes per plate) | 8,000 pts | 345 / 413 / 419 |
+| **1/16" B111, ring 195 / 189.5 (cubes at r 96.1)** | **8,000 pts** | **72 / 73 / 76** |
+
+A 1/8" cube is ~2,000 ppm at the nearest point of the sphere, so turning the continuous optimum (50 ppm in every
+build) into whole cubes cost ~350 ppm, and the cubes' own errors added 50-60 ppm more; no placement method fixed that
+(a Gurobi MILP on cube sites found nothing better than its start in 300 s, with a 12 ppm relaxation bound; a second
+installation pass with whole cubes moved 333 -> 332 ppm). A 1/16" cube has 1/8 the moment: rounding costs ~5 ppm
+(50 -> 53-57), the cube errors add ~19 ppm in total even with 8x as many cubes, and it turns freely in a 2.75 mm wall
+instead of 5 mm, so the cubes sit 1.1 mm farther from the sphere than the 1/8" ones would.
+
+The refinement step also fits its optimization points: a 1/8" layout tuned on 500 points read 261 ppm there and
+378 ppm on 2,000. `shim_12cm.py` now defaults to 1,000 optimization and 8,000 check points. 12cm_72mT's shim numbers
+(266-334 ppm) came from the 500 / 2,000 setup and would read higher on a dense check.
 
 ## Assumptions and not done yet
 
@@ -215,7 +230,8 @@ Build 2 (the worst unshimmed), real cubes, one installation:
   1.98 mm (rings of one plate) and 2.02 mm (in a ring), so pocket clearance can be at most ~0.19 mm per side there.
   If the FDM pockets need more, the walls get thinner than 1.6 mm at those spots.
 - 3 mm between plates (25.4 mm blocks on a 28.4 mm pitch), as before.
-- The shim ring keeps the 5 mm wall (OD 195 / ID 185, SLA), cube centres midway.
+- The shim rings (SLA, Form 4L) have a 2.75 mm wall (OD 195 / ID 189.5) with 1/16" cubes midway: 0.25 mm of resin
+  outside a cube at 45 deg and 1.0 mm between cubes. Check that the pocket size and these thin skins print cleanly.
 - The bed: the 319 mm plates leave 0.5 mm per side on the H2S's 320 mm axis; check the usable area (purge / clips)
   before slicing.
 - Rod holes: the optimizer reserves none. Check clear spots through all 10 plates before the plate CAD

@@ -27,13 +27,18 @@ continuous optimum -> discrete magnets -> refinement.
 Why small cubes: a cube at r ~ 96 mm is ~35 mm from the 120 mm DSV surface. One 1/4" cube puts ~1.4 mT (~14,000 ppm)
 on the nearest point, far coarser than a typical as-built error (~0.2-0.4 mT), and its own 3% error is worth
 ~400 ppm; a 1/8" cube has 1/8 of both. 1/4" cubes in full rings with only the angles designed reached ~1,000 ppm as
-built with 216 cubes; 1/8" cubes placed by this pipeline reach ~300-360 ppm with 20-50.
+built with 216 cubes; 1/8" cubes placed by this pipeline reach ~300-500 ppm with 20-50. 1/16" cubes (K&J B111) are
+8x finer again: on 12cm_fdm_72mT they reach 72-75 ppm as built with ~310-345 cubes (1/8": 411-503), because rounding
+the continuous density to whole cubes then costs ~5 ppm instead of ~350, and each cube's own error is 8x smaller. A
+1/16" cube also turns freely in a ~3 mm wall (1/8": 5 mm), so its centre sits farther from the DSV.
+Check on a dense point set: the refinement fits its optimization points, so it looks ~100 ppm better on 500 points
+than on 2,000 or 8,000 (hence the 1,000 / 8,000 defaults).
 
     python utilities/shim_12cm.py designs/12cm_bore200/placements.csv --targets 100 50
     python utilities/shim_12cm.py designs/12cm_bore200/placements.csv --map map.csv --targets 100 50
 (--map: x, y, z in mm and Bx in mT, e.g. a few hundred points on the 120 mm sphere surface; the extremes of a
 harmonic field lie on the surface, so that is enough.)
-Builds run in parallel (--parallel, ~1.5-2 GB each at peak). Writes <design>/shim_<cube>mm/ (shim_<cube>mm_map/ with
+Builds run in parallel (--parallel; ~2.5 GB each with 1,000 optimization points, up to ~4.7 GB with 1/16" cubes). Writes <design>/shim_<cube>mm/ (shim_<cube>mm_map/ with
 --map): shim.log, summary.csv (per build and target), rings.csv (z span, height and cube plane of every ring, cubes per
 ring), b<i>_layout.csv (ring, z, phi, magnetization angle psi of every cube), b<i>_build.npz (simulated block errors),
 b<i>_cubes.csv (loads per cube), b<i>_insertion.csv (axial force vs insertion). Pictures: plot_shim_12cm.py.
@@ -488,8 +493,8 @@ def main():
     ap.add_argument('--ang-tol', type=float, default=1.5, help='+-deg magnetization angle error of the main blocks')
     ap.add_argument('--pos-tol', type=float, default=0.1, help='+-mm position error of the main blocks (each axis)')
     ap.add_argument('--dsv', type=float, default=120)
-    ap.add_argument('--opt-points', type=int, default=500)
-    ap.add_argument('--check-points', type=int, default=2000)
+    ap.add_argument('--opt-points', type=int, default=1000)
+    ap.add_argument('--check-points', type=int, default=8000)
     ap.add_argument('--cube', type=float, default=3.175, help='shim cube side, mm (K&J B222: 1/8")')
     ap.add_argument('--shim-br', type=float, default=1300, help='shim cube remanence, mT (N42)')
     ap.add_argument('--shim-br-tol', type=float, default=3.0, help='+-%%, shim cubes')
@@ -516,7 +521,7 @@ def main():
     ap.add_argument('--iters', type=int, default=300, help='SLSQP iterations')
     ap.add_argument('--error-draws', type=int, default=300)
     ap.add_argument('--no-loads', action='store_true')
-    ap.add_argument('--parallel', type=int, default=3, help='builds in parallel (~1.5-2 GB each)')
+    ap.add_argument('--parallel', type=int, default=3, help='builds in parallel (~2.5-4.7 GB each)')
     ap.add_argument('--threads', type=int, default=4, help='Gurobi threads per build')
     ap.add_argument('--jobs', type=int, default=max(1, min(8, (os.cpu_count() or 2) - 1)),
                     help='worker processes for the insertion sweep (~350 MB each)')
